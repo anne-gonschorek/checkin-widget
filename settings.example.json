@@ -1,0 +1,9 @@
+{
+  "name": "Your first name",
+  "areas": {
+    "Work": "#549e45",
+    "Clients": "#6b94d1",
+    "Side": "#d97857",
+    "Personal": "#c4b5ff"
+  }
+}

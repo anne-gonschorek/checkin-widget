@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morning briefing</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:transparent;color:#f1efe8;font-family:'Space Grotesk',sans-serif;overflow:hidden}
+*{overflow-wrap:anywhere;min-width:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.card{height:100vh;box-sizing:border-box;border-radius:18px;background:linear-gradient(180deg,#1b2330 0%,#0f1115 45%);border:1px solid rgba(255,255,255,.1);padding:16px 20px 18px;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#d6d3cb}
+.steps{display:flex;gap:4px;margin-bottom:12px}.steps span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.2)}.steps span.on{background:#ffb02e}
+.x{margin-left:auto;background:none;border:0;color:#a9a79f;font-size:16px;width:30px;height:30px;border-radius:8px}.x:hover{background:rgba(255,255,255,.08)}
+.lbl{font-family:'JetBrains Mono',monospace;font-size:11px;color:#ffb02e;margin-top:16px}
+h1{font-size:24px;line-height:1.2;margin:6px 0 4px;font-weight:700}
+.intro{font-size:14px;line-height:1.45;color:#d6d3cb;margin:0 0 10px}
+.body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.grp{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a9a79f;margin:10px 0 2px;display:flex;justify-content:space-between}.grp .gacts{flex-wrap:wrap;justify-content:flex-end;gap:4px 14px}.grp .gacts .mini{white-space:nowrap}
+.row{border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:3px}
+.row.picked{border-color:#ffb02e;background:rgba(255,176,46,.08)}.row.dim{opacity:.45}
+.name{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+.area{font-family:'JetBrains Mono',monospace;font-size:10px;color:#a9a79f;white-space:nowrap;padding-top:2px}
+.ln{font-size:12.5px;line-height:1.4;color:#d6d3cb}.ln b{font-weight:400;color:#a9a79f;font-family:'JetBrains Mono',monospace;font-size:10.5px;margin-right:5px}
+.seg{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.b{height:28px;padding:0 10px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:none;font-family:'JetBrains Mono',monospace;font-size:11px;color:#f1efe8}
+.b.on{background:#ffb02e;border-color:#ffb02e;color:#111;font-weight:600}.b.ag.on{background:#c4b5ff;border-color:#c4b5ff}
+.field{display:flex;gap:8px;align-items:center;height:40px;border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:0 5px 0 14px;flex:none}
+.field:focus-within{border-color:#ffb02e}.field input{all:unset;flex:1;font-size:13.5px}.field input::placeholder{color:#a9a79f}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
+.go{height:42px;padding:0 18px;border-radius:21px;border:0;background:#ffb02e;color:#111;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600}
+.back{height:42px;width:42px;border-radius:21px;border:1px solid rgba(255,255,255,.25);background:none}
+.co{font-family:'JetBrains Mono',monospace;font-size:10px;color:#d6d3cb;border:1px solid #55534d;border-radius:4px;padding:0 5px;margin-right:6px;white-space:nowrap}
+.note{font-family:'JetBrains Mono',monospace;font-size:11px;color:#d6d3cb}
+.warn{color:#ffb02e}
+.task{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.35;padding:7px 10px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.03)}
+.task .num{font-family:'JetBrains Mono',monospace;color:#ffb02e;width:16px;flex:none}
+.mv{display:flex;gap:3px;margin-left:auto;flex:none}.mv button{width:26px;height:24px;border-radius:6px;border:1px solid rgba(255,255,255,.18);background:none;font-size:10px;padding:0}
+.tally{display:flex;gap:16px;font-family:'JetBrains Mono',monospace;font-size:12px;margin:2px 0 4px}.lt{display:flex;gap:6px}.lt.do{color:#ffb02e}.lt.out{color:#7fd68a}.lt b{color:#f1efe8;font-weight:600}
+.tg{flex:none;font-family:'JetBrains Mono',monospace;font-size:10px;border-radius:8px;padding:1px 6px;white-space:nowrap;border:1px solid rgba(255,176,46,.6);color:#ffb02e;background:none}.tg.out{border-color:rgba(127,214,138,.6);color:#7fd68a}
+.gacts{display:flex;gap:14px}.mini{all:unset;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;color:#ffb02e}.mini:hover{text-decoration:underline}
+.field.sm{height:32px;border-radius:16px}.field.sm input{font-size:13px}
+.rw{all:unset;display:block;width:100%;font-size:14px;color:#f1efe8;border-bottom:1px dashed rgba(255,255,255,.3);cursor:text}.pl.cal{cursor:default}.pl.cal .chk{cursor:pointer}
+.chk{width:16px;height:16px;border-radius:4px;border:1.5px solid #ffb02e;flex:none;margin-top:1px;background:none;padding:0}.chk.on{background:#ffb02e}
+.seg2 .s{width:26px;height:16px;border-radius:4px;transform:skewX(-20deg);border:0;background:rgba(255,255,255,.16);padding:0}.seg2 .s.on{background:#ffb02e}
+.pl{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;border:1px solid transparent;cursor:pointer}
+.pl:hover{background:rgba(255,255,255,.04)}.pl.picked{border-color:rgba(255,176,46,.6);background:rgba(255,176,46,.07)}.pl.dim{opacity:.4}
+.pt{flex:1;min-width:0}.pn{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg{font-size:12px;color:#a9a79f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-family:'JetBrains Mono',monospace;font-size:10px;background:#ffb02e;color:#111;border-radius:8px;padding:1px 6px;margin-left:6px;font-weight:600}
+.tri{display:flex;flex:none;border:1px solid rgba(255,255,255,.2);border-radius:13px;overflow:hidden}
+.tri button{height:24px;padding:0 8px;border:0;background:none;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#d6d3cb}
+.tri button.on{background:#ffb02e;color:#111;font-weight:600}
+.more{margin:0 8px 6px;padding:8px 10px;border-left:2px solid rgba(255,176,46,.5);display:flex;flex-direction:column;gap:3px}
+/* the overnight front page (option C, 28 Oct): a shape, a word and a colour for each place a finding can go */
+.card{position:relative}
+.g{display:inline-flex;width:14px;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:600;flex:none}
+.t-desk{color:#ffb02e}.t-brief{color:#7fd68a}.t-learn{color:#c4b5ff}.t-change{color:#5b9dff}.t-test{color:#ff9ea8}.t-drop{color:#b4b1a8}
+canvas.strip{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:10px;flex:none}
+.fi{all:unset;box-sizing:border-box;display:grid;grid-template-columns:14px 1fr;gap:2px 8px;padding:6px;border-radius:8px;cursor:pointer;font-size:13.5px;line-height:1.35}
+.fi:hover{background:rgba(255,255,255,.06)}.fi:focus-visible{outline:2px solid #ffb02e}.fi.ign .hl{color:#a9a79f}
+.to{grid-column:2;display:flex;flex-wrap:wrap;gap:2px 6px;font-family:'JetBrains Mono',monospace;font-size:12.5px}.to .why{color:#d6d3cb}
+.act{grid-column:2;justify-self:start;font-family:'JetBrains Mono',monospace;font-size:11px;color:#111;background:#7fd68a;border-radius:6px;padding:0 6px}
+.over{font-family:'JetBrains Mono',monospace;font-size:11px;color:#111;background:#ffb02e;border-radius:6px;padding:0 5px}
+.fnote{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#f1efe8;background:rgba(255,176,46,.1);border:1px solid rgba(255,176,46,.5);border-radius:10px;padding:6px 10px;margin-top:6px}
+.big{border:1px solid rgba(255,176,46,.55);border-radius:14px;padding:14px;background:rgba(255,176,46,.05);display:flex;flex-direction:column;gap:8px}
+.big .hl{font-size:17px;font-weight:500;line-height:1.3}.big .src{font-family:'JetBrains Mono',monospace;font-size:11px;color:#d6d3cb}
+.guess{font-size:13px;color:#d6d3cb}.guess b{color:#ffb02e;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;margin-right:4px}
+.vb{display:flex;flex-direction:column;gap:6px;margin-top:8px}.vb .b,.vb .go{height:36px;border-radius:18px;font-size:12px}.big .note{font-size:12.5px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:8px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.2)}.dots i.on{background:#ffb02e}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#171b22;border-top:1px solid rgba(255,255,255,.18);border-radius:16px 16px 18px 18px;padding:12px 16px 16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 -12px 30px rgba(0,0,0,.5);z-index:5}
+.sheet .sh{font-family:'JetBrains Mono',monospace;font-size:11px;color:#d6d3cb;display:flex;justify-content:space-between}
+.cancel{background:none;border:0;color:#d6d3cb;font-family:'JetBrains Mono',monospace;font-size:11px;text-decoration:underline;padding:0 4px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qb{display:flex;flex-direction:column;align-items:flex-start;min-height:40px;border-radius:10px;border:1px solid rgba(255,176,46,.55);background:rgba(255,176,46,.06);padding:4px 10px;text-align:left}
+.qb b{font-weight:600;font-size:13px}.qb span{font-family:'JetBrains Mono',monospace;font-size:12px;color:#d6d3cb}
+.qb:disabled{border-color:rgba(255,255,255,.14);background:none;cursor:not-allowed}.qb:disabled b,.qb:disabled span{color:#a9a79f}
+.dest{display:flex;gap:8px;align-items:center;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:none;padding:0 10px;text-align:left;font-size:13px}
+.dest.cur{border-color:#ffb02e}.dest select{margin-left:auto;background:#12151a;color:#f1efe8;border:1px solid rgba(255,255,255,.25);border-radius:8px;height:26px;font-size:11px;font-family:'JetBrains Mono',monospace;max-width:190px}
+.dpick{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;flex:1;height:100%}
+/* the paper, layout A (Anne, 30 Oct): blocks with a line between, plain words, steps under an amber label */
+.pp-mast{display:flex;align-items:center;gap:10px;margin:6px 0 6px;font-size:22px;font-weight:700}.pp-mini{width:44px;height:26px;image-rendering:pixelated;flex:none}
+.pp{gap:0!important}.pp-fade{-webkit-mask-image:linear-gradient(180deg,#000 85%,transparent);mask-image:linear-gradient(180deg,#000 85%,transparent)}.pp-fade.pp-end{-webkit-mask-image:none;mask-image:none}
+.pp-open{font-size:14px;color:#e6e3da;margin:2px 0 12px;line-height:1.45}
+.dg-hill{width:100%;height:auto;image-rendering:pixelated;border-radius:10px;display:block;margin:0 0 10px}
+.dg-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.dg-chip{all:unset;box-sizing:border-box;min-height:34px;padding:4px 12px;border-radius:17px;border:1px solid rgba(255,255,255,.25);color:#d6d3cb;display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer}.dg-chip[aria-pressed=true]{border-color:#ffb02e;color:#f1efe8;background:rgba(255,176,46,.08)}.dg-chip.more{border-style:dashed}.dg-chip:focus-visible,.dg-x:focus-visible,.dg-more:focus-visible,.dg-hint button:focus-visible{outline:2px solid #ffb02e;outline-offset:2px}.dg-cd{width:9px;height:9px;border-radius:2px;flex:none}
+.dg-on{border-top:1px solid rgba(255,255,255,.12);padding:10px 0 8px}.dg-nm{font-size:15px;font-weight:600;display:flex;gap:8px;align-items:baseline;margin-bottom:4px}.dg-no{font-family:'JetBrains Mono',monospace;font-size:12px;color:#ffb02e}
+.dg-st{display:flex;gap:8px;align-items:flex-start;padding:3px 0}.dg-bx{width:12px;height:12px;border:1.5px solid #a9a79f;border-radius:3px;flex:none;margin-top:4px}.dg-st textarea,.dg-st input{all:unset;flex:1;font-size:14px;line-height:1.4;color:#f1efe8;field-sizing:content;min-height:20px;white-space:pre-wrap}.dg-st input::placeholder{color:#a9a79f}.dg-x{all:unset;cursor:pointer;color:#a9a79f;width:24px;text-align:center;font-size:16px}.dg-x:hover{color:#ffb02e}
+.dg-more{all:unset;cursor:pointer;font-size:13px;color:#a9a79f;padding:4px 0 0 20px}.dg-hint{font-size:13px;color:#a9a79f;font-style:italic;padding:4px 0 0 20px;line-height:1.4}.dg-hint button{all:unset;cursor:pointer;color:#ffb02e;font-style:normal;text-decoration:underline;margin-left:4px}
+.gl{border-top:1px solid rgba(255,255,255,.12)}.gl.open{background:rgba(255,255,255,.04)}
+.gl-row{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:2px;padding:9px 4px;cursor:pointer}.gl-row:focus-visible{outline:2px solid #ffb02e;outline-offset:-2px}
+.gl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.gl-n{font-size:16px;font-weight:600;color:#f1efe8}.gl-rn{font-size:12px;font-weight:400;color:#a9a79f}.gl-age{font-family:'JetBrains Mono',monospace;font-size:12px;color:#a9a79f;white-space:nowrap}.gl-age.q{color:#ffb02e}
+.gl-st{font-size:15px;color:#c9c6be;line-height:1.4}.gl-act{font-size:15px;line-height:1.4;color:#f1efe8}.gl-qf{margin:10px 0 4px}.gl-sub{font-size:13px;color:#a9a79f;margin:10px 0 2px}.gl-ol{margin:0 0 8px;padding-left:20px;font-size:15px;line-height:1.45;color:#e6e3da}.gl-ol li{margin-bottom:4px}.gl-act.sug{color:#a9a79f;font-style:italic}
+.gl-h{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.04em;color:#ffb02e;margin:14px 0 4px}.gl-empty{font-size:15px;color:#a9a79f;margin:2px 0 6px}
+.gl-more{padding:0 4px 10px}.gl-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+.pp-blk{padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid rgba(255,255,255,.18)}
+.pp-ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}.pp-pn{font-size:16px;font-weight:700}
+.pp-say{font-size:14px;line-height:1.5;color:#e6e3da;margin:0 0 10px}.pp-say b{color:#f1efe8}
+.pp-lbl{font-size:14px;font-weight:600;color:#ffb02e;margin:2px 0 8px}
+.pp-st{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;cursor:pointer}
+.pp-ck{width:16px;height:16px;border-radius:4px;border:1.5px solid #ffb02e;flex:none;margin-top:2px;box-sizing:border-box;position:relative}.pp-ck.on{background:#ffb02e}.pp-ck.on::after{content:'';position:absolute;left:4px;top:0;width:4px;height:9px;border:solid #111;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pp-num{font-size:14px;color:#ffb02e;font-weight:600;white-space:nowrap;margin-top:1px;flex:none}.pp-ck{flex:none}
+.pp-sx{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.35}.pp-sx b{font-weight:600;color:#f1efe8}.pp-sx span{color:#d6d3cb}.pp-sx .pp-proj{color:#ffb02e;font-weight:500}
+.lk{color:#ffb02e;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.pp-also{font-size:14px;color:#e6e3da;margin:2px 0 10px}
+.pp-fold{all:unset;box-sizing:border-box;width:100%;border:1px solid #7a7873;border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;cursor:pointer}.pp-fold b{color:#ffb02e;font-weight:500}
+.pp-fb{border:1px dashed #7a7873;border-radius:10px;padding:6px 12px;margin:8px 0 4px;display:flex}.pp-fb input{all:unset;flex:1;font-size:14px;color:#f1efe8}.pp-fb input::placeholder{color:#d6d3cb}.pp-ed{flex:none;align-self:flex-start;background:none;border:1px solid transparent;border-radius:8px;color:#d6d3cb;width:28px;height:28px;font-size:14px;cursor:pointer;margin-left:6px}.pp-ed:hover,.pp-ed:focus-visible{border-color:rgba(255,255,255,.3);color:#f1efe8}.pp-edl{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;color:#d6d3cb}.pp-edl input{background:#0f1115;color:#f1efe8;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 8px;font:inherit;color-scheme:dark}.pp-fb{align-items:center;padding:4px 4px 4px 12px}.pp-fbgo{flex:none;height:28px;padding:0 14px;border-radius:14px;border:0;background:#ffb02e;color:#111;font:600 13.5px 'Space Grotesk',sans-serif;cursor:pointer}.pp-fbn{font-size:13.5px;color:#ffb02e;min-height:16px;margin:0 0 4px 2px}
+.back.wide{width:auto;padding:0 14px;font-size:14px;color:#f1efe8}
+.pp-win{all:unset;box-sizing:border-box;width:100%;border:1px solid #ffb02e;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.4;color:#f1efe8;flex:none}
+.tw{display:grid;gap:8px;margin:4px 0 16px}.tw-h{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:#ffb02e;letter-spacing:.04em}.tw-s{display:flex;gap:8px;flex-wrap:wrap}.tw-slot{border:1px dashed #2b3442;border-radius:10px;padding:8px 12px;font-size:14px;color:#7a7873}.tw-slot.on{border:1px solid #ffb02e;color:#f1efe8;background:#2a2414}
+.tl-g{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px;margin-bottom:14px}.tl{position:relative;text-align:left;background:#1b2230;border:1px solid transparent;border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:7px;min-height:124px;cursor:pointer;color:#f1efe8;font:inherit}.tl:hover{background:#232c3d}.tl.quiet{opacity:.72}.tl.wk{border-color:#ffb02e}.tl.td{background:#2a2414;border-color:#ffb02e}
+.tl-dot{width:8px;height:8px;border-radius:2px;display:inline-block;flex:none;margin-right:6px}.tl-n{font-size:16px;font-weight:600;line-height:1.25;padding-right:22px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tl-h{image-rendering:pixelated}.tl-l{font-size:14px;color:#a9a79f;line-height:1.35}.tl-b{display:flex;white-space:nowrap;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;font-family:'JetBrains Mono',monospace;font-size:11px}.tl-k{color:#d6d3cb}.tl-a{color:#7a7873}.tl-pin{color:#ffb02e}
+.tl-q{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ffb02e;color:#1a1408;font:700 13px 'JetBrains Mono',monospace}.tl-cl{position:absolute;top:-10px;right:30px;image-rendering:pixelated}
+.tl-scrim{position:fixed;inset:0;background:rgba(5,7,10,.55);z-index:60}.tl-sh{position:fixed;left:0;right:0;bottom:0;max-height:82%;overflow-y:auto;z-index:61;background:#1a2130;border-top:1px solid #2b3442;border-radius:20px 20px 0 0;padding:20px 22px 22px;box-shadow:0 -20px 40px rgba(0,0,0,.45)}
+.tl-sh-h{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:700;margin-bottom:12px}.tl-x{background:none;border:0;color:#a9a79f;font-size:22px;cursor:pointer}.tl-sh-b{display:grid;gap:14px}.tl-sh-b p{margin:0;font-size:15px;line-height:1.5;color:#d6d3cb}
+.tl-ask{background:#2a2414;border-radius:12px;padding:12px 14px;font-size:15px;display:grid;gap:6px}.tl-ask small{font:600 11px 'JetBrains Mono',monospace;color:#ffb02e}.tl-sug{color:#a9a79f!important;font-style:italic}
+.tl-pk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tl-pk button{border:1px solid #2b3442;background:none;border-radius:12px;padding:12px;font:600 15px 'Space Grotesk',sans-serif;color:#f1efe8;cursor:pointer;display:grid;gap:2px;text-align:left}.tl-pk small{font-weight:400;font-size:12px;color:#a9a79f}.tl-pk button[aria-pressed="true"]{background:#ffb02e;color:#1a1408;border-color:#ffb02e}.tl-pk button[aria-pressed="true"] small{color:#3b2d0c}.tl-meta{font-size:13px!important;color:#a9a79f!important}
+.tl-done{justify-self:start;background:none;border:1px solid #2b3442;border-radius:999px;padding:8px 14px;color:#d6d3cb;font:600 13px 'JetBrains Mono',monospace;cursor:pointer}.tl-done[aria-pressed="true"]{color:#7fd68a;border-color:#7fd68a}
+.nt-bar{margin:10px 0 0;font-size:14px;color:#d6d3cb;border:1px solid #2b3442;border-radius:10px;padding:8px 12px}
+</style>
+</head>
+<body>
+<div class="card" id="card"></div>
+<script>
+const D = /*DATA*/null;
+const esc = t => String(t ?? '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]);
+const hm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const send = o => { try { window.webkit.messageHandlers.checkin.postMessage(o) } catch (e) {} };
+let TS = ''; const P = Object.fromEntries(D.projects.map(p => [p.id, p]));
+
+// Monday: review the week, then today. Other days: go straight to today, with what moved since yesterday.
+// The overnight front page (front_page.py), when the morning sort ran. Each finding keeps Bosun's call (orig) so undo can put it back.
+const FRONT = D.front ? D.front.map(x => Object.assign({}, x, { orig: { to: x.to, proj: x.proj, projName: x.projName, why: x.why }, act: '', ign: false, over: false })) : null;
+// The desk step appears once the desk has a card (from the sort, or one she sends there) and then stays, so step numbers don't shift under her.
+let STEPS = [];
+const steps = () => { if (S.front.some(x => x.to === 'desk' && !x.ign)) S.deskSeen = true; return D.isMonday ? ['checkin', 'paper', 'new', 'doing'] : ['checkin', 'paper'].concat(S.deskSeen ? ['desk'] : [], ['doing']); }; // 'doing' every day (Anne, 27 Nov: "I want to be able to edit/write my steps for the day") // no day-planning screen: she plans times in her Google Calendar (Anne, 2 Nov)
+// Monday's review goes one project at a time, most important first; the quiet ones share a last card.
+const ORDER = D.projects.filter(p => p.group !== 'quiet').sort((a, b) => b.score - a.score || b.touched.localeCompare(a.touched));
+const QUIET = D.projects.filter(p => p.group === 'quiet');
+const S = {
+  pi: 0, waitAns: {}, waitNote: {}, doneT: {}, edit: null, dayset: {}, saved: '', leftMine: {}, // leftMine: what's-left items she ticked or unticked herself
+  left: Object.fromEntries(D.projects.map(p => [p.id, Object.fromEntries((p.left || []).filter(x => x.suggest && x.stage !== 'waiting').map(x => [x.t, true]))])),
+  i: 0,
+  choice: Object.fromEntries(D.projects.map(p => [p.id, p.thisWeek || p.lastWeek ? 'week' : p.group === 'new' ? '' : 'later'])),
+  front: FRONT || [], di: 0, sheet: null, fnote: '', ideas: {}, filedOpen: false, fold: '', fb: '',
+  open: {}, newProjects: [], tasks: [], askOn: {}, today: {}, agentToday: {}, order: [], mission: '', r: { energy: 0, mood: 0, motivation: 0, focus: 0 },
+  drafts: { p: '', t: '' }, mine: {}, calT: {}, more: {}
+};
+if ((D.paper && D.paper.focus || []).length) { S.suggested = true; S.order = D.paper.focus.flatMap(f => (f.tasks || []).filter(x => x.today !== false).map(x => 'paper|' + f.proj + '|' + x.t)); S.preOrder = S.order.slice(); } // the paper's steps start ticked
+let fns = []; const on = f => (fns.push(f), fns.length - 1);
+// The paper's words carry links as [what it opens ↗](target); the widget opens chats, files in her home folder and https pages.
+const linked = t => esc(t).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, l, u) => `<a class="lk" data-f="${on(() => send({ open: u.replace(/&amp;/g, '&') }))}">${l}</a>`);
+const PAPER = D.paper || { focus: [], also: [], ideas: [], headsup: {} };
+const pkey = (pid, t) => 'paper|' + pid + '|' + t;
+const addField = () => `<div class="field sm" style="margin-top:8px"><input id="nt" data-d="t" value="${esc(S.drafts.t)}" placeholder="+ add a task of your own · enter adds" aria-label="Add a task of your own"></div>${S.saved ? `<div class="pp-fbn">${esc(S.saved)}</div>` : ''}`;
+const nextWorkday = d => { const x = new Date(d + 'T12:00'); do x.setDate(x.getDate() + 1); while (x.getDay() === 0 || x.getDay() === 6); return x.toISOString().slice(0, 10); };
+// "Anything to change? Tell Bosun" on every screen: saved for Bosun with the screen it came from, never a task (Anne, 30 Oct).
+// "Tell Bosun": a draft per screen, kept as she types (here and in storage) until sent; Swift sends back the receipt (fbAck).
+const fbStore = (() => { try { return window.localStorage } catch (e) { return null } })();
+const fbDraft = (k, v) => { try { if (v === undefined) return (fbStore && fbStore.getItem('fb:morning ' + k)) || ''; if (fbStore) v ? fbStore.setItem('fb:morning ' + k, v) : fbStore.removeItem('fb:morning ' + k); } catch (e) {} return v || ''; };
+const fbNote = {};
+const fbBox = screen => `<div class="pp-fb"><input id="fb" data-fb="${esc(screen)}" value="${esc(fbDraft(screen))}" placeholder="Anything to change? Tell your agents" aria-label="Anything to change? Tell your agents" maxlength="1000"><button class="pp-fbgo" data-fbsend>Send</button></div><div class="pp-fbn" id="fbNote">${esc(fbNote[screen] || '')}</div>`;
+function fbSend() {
+  const i = document.getElementById('fb'), t = i && i.value.trim(); if (!t) return;
+  const id = 'fb-' + Date.now().toString(36), screen = i.dataset.fb;
+  send({ feedback: { id, screen: 'morning ' + screen, item: '', t } });
+  fbDraft(screen, ''); i.value = ''; fbNote[screen] = 'Sending…'; fbNote[id] = screen; document.getElementById('fbNote').textContent = fbNote[screen];
+}
+window.fbAck = (id, ok) => { const sc = fbNote[id]; if (!sc) return; fbNote[sc] = ok ? 'Received ✓' : 'Saved. Your agents pick it up on their next run.'; const i = document.getElementById('fb'); if (i && i.dataset.fb === sc) document.getElementById('fbNote').textContent = fbNote[sc]; };
+const set = o => { Object.assign(S, o); render(); };
+// Edit, move, delete or add on any screen (Anne, 30 Oct: "I want to be able to edit/change/delete things in every screen").
+// Each change goes to projects.json at once through the widget (the same message the card uses); her day choice always wins over "won't fit".
+const keyInfo = k => { const a = String(k || '').split('|');
+  if (a[0] === 'paper') return { pid: a[1], t: a.slice(2).join('|') };
+  if (a[0] === 'task') return { pid: 'small-tasks', t: S.tasks[+a[1]], task: +a[1] };
+  if (['due', 'left', 'carried'].includes(a[1])) return { pid: a[0], t: a.slice(2).join('|') };
+  return null; };
+const dayOf = (pid, t) => S.dayset[pid + '|' + t] || ((P[pid] && [].concat(P[pid].left || [], P[pid].due || []).find(x => x.t === t)) || {}).planned || D.today;
+const editBtn = k => keyInfo(k) ? `<button class="pp-ed" aria-label="Edit, move or delete" title="Edit, move or delete" data-f="${on(() => { const i = keyInfo(k); const tl = [].concat(...(PAPER.focus || []).map(f => f.tasks || []), PAPER.also || []).find(x => x.t === i.t); set({ edit: { k, pid: i.pid, t: i.t, title: tl && tl.title, task: i.task, nt: i.t, day: dayOf(i.pid, i.t), day0: dayOf(i.pid, i.t), msg: '' } }); })}">✎</button>` : '';
+function renameLocal(pid, old, nt) { // her new words everywhere this page shows the task
+  const fix = x => { if (x && x.t === old) { x.t = nt; x.title = nt; x.detail = ''; } };
+  (PAPER.focus || []).forEach(f => f.proj === pid && (f.tasks || []).forEach(fix)); (PAPER.also || []).forEach(x => x.proj === pid && fix(x));
+  if (P[pid]) [].concat(P[pid].left || [], P[pid].due || []).forEach(x => { if (x.t === old) x.t = nt; });
+  S.order = S.order.map(k => { const i = keyInfo(k); return i && i.pid === pid && i.t === old && !k.startsWith('task|') ? k.slice(0, k.length - old.length) + nt : k; });
+}
+function removeLocal(pid, t) {
+  (PAPER.focus || []).forEach(f => { if (f.proj === pid) f.tasks = (f.tasks || []).filter(x => x.t !== t); }); PAPER.also = (PAPER.also || []).filter(x => !(x.proj === pid && x.t === t));
+  if (P[pid]) { P[pid].left = (P[pid].left || []).filter(x => x.t !== t); P[pid].due = (P[pid].due || []).filter(x => x.t !== t); }
+  S.order = S.order.filter(k => { const i = keyInfo(k); return !(i && i.pid === pid && i.t === t); });
+}
+function saveEdit(del) {
+  const e = S.edit, nt = (e.nt || '').trim(); if (!e || (!del && !nt)) return;
+  const setT = del ? { done: true, dropped: D.today } : Object.assign(nt !== e.t ? { t: nt } : {}, { planned: e.day || D.today });
+  if (e.task !== undefined) { if (del) S.tasks[e.task] = ''; else S.tasks[e.task] = nt; } // a task added this morning: saved below by its own words
+  send({ project: e.pid, patch: { todo: { t: e.t, set: setT } } });
+  { const gone = del || (e.day || D.today) !== D.today; if (gone || nt !== e.t) send({ dayEdit: { t: e.t, nt: gone ? null : nt, gone } }); } // today's plan follows (if the day is already set)
+  if (del) removeLocal(e.pid, e.t);
+  else {
+    if (nt !== e.t) renameLocal(e.pid, e.t, nt);
+    const old = S.dayset[e.pid + '|' + e.t]; if (old || e.day !== e.day0) S.dayset[e.pid + '|' + nt] = e.day || D.today; // only a day she picked counts as her choice
+    const pk = pkey(e.pid, nt), ks = S.order.filter(k => { const i = keyInfo(k); return i && i.pid === e.pid && i.t === nt; });
+    if ((e.day || D.today) === D.today) { if (!ks.length && [].concat(...(PAPER.focus || []).map(f => f.tasks || []), PAPER.also || []).some(x => x.t === nt)) S.order.push(pk); }
+    else S.order = S.order.filter(k => !ks.includes(k));
+  }
+  S.saved = del ? 'Deleted.' : 'Saved.'; S.edit = null; render();
+}
+function editSheet(e) {
+  return `<div class="sheet" role="dialog" aria-label="Edit this task"><div class="sh"><span>Edit, move or delete${e.title && e.title !== e.t ? ': ' + esc(e.title) : ''}</span><button class="cancel" data-f="${on(() => set({ edit: null }))}">cancel</button></div>
+    <label class="pp-edl" style="margin:0 0 4px">Your words, in full</label><textarea id="ednt" class="pp-win" rows="3" data-ed="nt" aria-label="The task, in your words">${esc(e.nt)}</textarea>
+    <label class="pp-edl">Day <input id="edday" type="date" data-ed="day" value="${esc(e.day)}" min="${D.today}"></label>
+    <div style="display:flex;gap:6px;margin-top:8px"><button class="go" style="flex:2" data-f="${on(() => saveEdit(false))}">Save</button><button class="go" style="flex:1;background:none;border:1px solid rgba(255,255,255,.35);color:#f1efe8" data-f="${on(() => saveEdit(true))}">Delete</button></div></div>`;
+}
+
+const coTag = c => c ? `<span class="co">${esc(c)}</span>` : '';
+const weekProjects = () => D.projects.filter(p => S.choice[p.id] === 'week').concat(S.newProjects.map((n, k) => ({ id: 'new' + k, name: n, area: 'new', next: 'Work out the first step', agent: '', due: [] })));
+const SMALL = { id: 'small-tasks', name: '', area: '', left: D.small || [] }; // her loose tasks: the '' group, so the same "+ its to-dos" works there
+const todayProjects = () => D.projects.filter(p => S.choice[p.id] === 'week' || p.group !== 'quiet').concat(SMALL.left.length ? [SMALL] : []); // this week's, plus any new, waiting or touched since last Monday
+function candidates() { // everything that could be done today, from this week's projects and tasks
+  const c = [];
+  // the paper's tasks first, so the same to-do from the week's list doesn't push them out (de-duplicated by text below)
+  (PAPER.focus || []).forEach(f => (f.tasks || []).forEach(x => c.push({ co: (P[f.proj] || {}).area, key: pkey(f.proj, x.t), t: x.t, title: x.title, from: f.name, group: f.name, fromPaper: true })));
+  (PAPER.also || []).forEach(x => c.push({ co: (P[x.proj] || {}).area, key: pkey(x.proj, x.t), t: x.t, title: x.title, from: x.name, group: x.name, fromPaper: true }));
+  weekProjects().forEach(p => { const P0 = p; // a project's dated to-dos and routine asks stand in for its next step, so one job isn't listed three times
+    const due = p.due || [], asks = D.asks.filter(a => a.project === p.id), picked = Object.keys(S.left[p.id] || {}).filter(t => S.left[p.id][t]);
+    due.forEach(d => (S.doneT[p.id] || {})[d.t] || c.push({ co: P0.area === 'new' ? '' : P0.area, key: p.id + '|due|' + d.t, t: d.t, from: p.name, due: d.due, stage: d.stage }));
+    picked.forEach(t => c.push({ co: P0.area === 'new' ? '' : P0.area, key: p.id + '|left|' + t, t, from: p.name }));
+    if (S.waitNote[p.id]) c.push({ co: P0.area === 'new' ? '' : P0.area, key: p.id + '|wait', t: S.waitNote[p.id], from: p.name + ' · after their feedback' });
+    if (S.waitAns[p.id] === 'chase') c.push({ co: P0.area === 'new' ? '' : P0.area, key: p.id + '|chase', t: 'Chase ' + p.name.replace(/ (website )?rework$/i, '') + ' for feedback', from: p.name });
+    if (!due.length && !asks.length && !picked.length && p.next && p.group !== 'waiting') c.push({ co: P0.area === 'new' ? '' : P0.area, key: p.id + '|next', t: p.next, from: p.name });
+  });
+  [...new Set(todayProjects().concat(weekProjects().filter(p => String(p.id).startsWith('new')), D.projects.filter(p => (S.mine[p.id] || []).length)))].forEach(p => { const co = p.area === 'new' ? '' : p.area; // any project on the today step, this week's or not (29 Oct: a project started mid-week had no place)
+    (S.mine[p.id] || []).forEach((m, k) => m.t.trim() && c.push({ co, key: p.id + '|mine|' + k, t: m.t.trim(), from: p.name, mine: m, stage: m.stage }));
+    if (S.more[p.id]) (p.left || []).forEach(x => c.push({ co, key: p.id + '|left|' + x.t, t: x.t, from: p.name, due: x.due, stage: x.stage })); // every open to-do, dated or not, one tap away
+  });
+  D.asks.filter(a => S.askOn[a.id] || a.routine === 'chief-of-staff-inbox' || (P[a.project] && S.choice[a.project] === 'week')).forEach(a => c.push({ key: 'ask|' + a.id, t: a.t, from: a.co + ' · ' + (a.sub || a.routine), group: P[a.project] ? P[a.project].name : '' }));
+  (D.carried || []).forEach(d => c.push({ co: d.co, key: d.pid + '|carried|' + d.t, t: d.t, from: d.name, carried: d.planned, stage: d.stage, group: d.pid === 'small-tasks' ? '' : d.name })); // on an earlier day's list (or moved here by "not today"), not closed
+  S.tasks.forEach((t, k) => t && c.push({ key: 'task|' + k, t, from: 'Your own task', group: '' }));
+  (D.blocks || []).forEach((b, n) => { const key = 'cal|' + b.s + '|' + n; c.push({ key, t: S.calT[key] !== undefined ? S.calT[key] : b.t, from: 'your calendar · ' + hm(b.s) + ' to ' + hm(b.e), group: 'from your calendar', cal: b }); });
+  S.front.filter(x => x.act && !x.ign).forEach(x => c.push({ co: x.co, key: 'front|' + x.id, t: x.task || x.t, from: x.co + ' · from the paper', group: x.proj && x.proj !== 'small-tasks' ? x.projName : '', paper: x.act }));
+  const seen = new Set(), k = t => t.trim().toLowerCase(); return c.filter(x => !x.mine ? levelOf(x) !== 'waiting' : true).filter(x => !seen.has(k(x.t)) && seen.add(k(x.t))); // a waiting line is someone else's move, never a task for today // whole text, not the first 16 characters (28 Oct)
+}
+const todayList = () => { const all = ranked(); return S.order.map(k => all.find(c => c.key === k)).filter(Boolean); };
+function toggleToday(k) { const o = S.order.slice(), j = o.indexOf(k); j < 0 ? o.push(k) : o.splice(j, 1); (S.todayMine = S.todayMine || {})[k] = 1; set({ order: o }); } // todayMine: what she ticked or unticked herself
+
+function projRow(p, opts) { // one line per project; tap it for the detail
+  const ch = S.choice[p.id], open = S.open[p.id], asks = D.asks.filter(a => a.project === p.id);
+  const tri = opts.length ? `<span class="tri">${opts.map(o => `<button class="${ch === o[0] ? 'on' : ''}" data-f="${on(() => { S.choice[p.id] = ch === o[0] ? '' : o[0]; render(); })}">${o[1]}</button>`).join('')}</span>` : '';
+  return `<div class="pl${ch === 'week' ? ' picked' : ch === 'done' || ch === 'drop' ? ' dim' : ''}" data-f="${on(() => { S.open[p.id] = !open; render(); })}">
+    <span class="pt"><div class="pn">${esc(p.name)}${p.recurring ? ' ↻' : ''}${asks.length ? `<span class="badge">${asks.length} new</span>` : ''}</div><div class="pg">${esc(p.gist)}</div></span>${tri}</div>
+    ${open ? `<div class="more"><span class="ln"><b>where</b>${esc(p.now)}</span>${p.next ? `<span class="ln"><b>next</b>${esc(p.next)}</span>` : ''}${asks.map(a => `<span class="ln" style="color:#ffb02e"><b>new</b>${esc(a.t)}</span>`).join('')}${p.waiting.length ? `<span class="ln"><b>waiting</b>${esc(p.waiting.join('; '))}</span>` : ''}${p.link ? `<div class="seg"><button class="b" data-f="${on(() => send({ open: p.link }))}">open its chat ↗</button></div>` : ''}</div>` : ''}`;
+}
+
+// Clawd under your check-in (Clawd's workshop round 4, built 13 Nov): the same as the widget's quick check-in; Clawd's colours as in pet.swift.
+const ECL = { O: '#d97857', K: '#291f1a', P: '#ff9ea8', W: '#ffffff', C: '#ffd14d', T: '#9e6124' }
+const CT = '..OOOOOOOOOOOO..', ARMS = ['O..............O', 'OO............OO', '.O............O.']
+function clawdRows(m = 'open', look = 0, legs = 0, blush = false) {
+  const r = look < 0 ? '..OKOOOOOOKOOO..' : look > 0 ? '..OOOKOOOOOOKO..' : '..OOKOOOOOOKOO..'
+  const eye = m == 'closed' ? [CT, '..OKKOOOOOOKKO..'] : m == 'happy' ? ['..OOKOOOOOOKOO..', '..OKOKOOOOKOKO..'] : m == 'wide' ? ['..OKKOOOOOOKKO..', '..OKKOOOOOOKKO..'] : [r, r]
+  const l = legs == 1 ? ['...O.O....O.O...', '..O...O..O...O..'] : legs == 2 ? ['..OOOOOOOOOOOO..', '................'] : ['...O.O....O.O...', '...O.O....O.O...']
+  return [CT, CT, ...eye, blush ? 'OOOPOOOOOOOOPOOO' : 'OOOOOOOOOOOOOOOO', 'OOOOOOOOOOOOOOOO', CT, CT, ...l]
+}
+const withArms = r => r.map((row, j) => j < 3 ? [...row].map((c, i) => ARMS[j][i] != '.' ? 'O' : c).join('') : row)
+function pix(g, r, x, y, s) { r.forEach((row, j) => [...row].forEach((ch, i) => { const c = ECL[ch]; if (ch != '.' && c) { g.fillStyle = c; g.fillRect(Math.round(x + i * s), Math.round(y + j * s), Math.ceil(s), Math.ceil(s)) } })) }
+function sayB(g, text, x, y, W) { // a little speech bubble, its tail at (x, y)
+  g.font = '600 10px "JetBrains Mono", monospace'
+  const w = Math.ceil(g.measureText(text).width) + 12, bx = Math.max(2, Math.min(W - w - 2, Math.round(x - w / 2)))
+  g.fillStyle = '#fff'; g.strokeStyle = ECL.K; g.lineWidth = 1.5; g.beginPath(); g.roundRect(bx, y - 24, w, 18, 3); g.fill(); g.stroke()
+  g.beginPath(); g.moveTo(x - 4, y - 6); g.lineTo(x, y); g.lineTo(x + 4, y - 6); g.fill(); g.stroke(); g.fillRect(x - 3, y - 8, 6, 3)
+  g.fillStyle = ECL.K; g.fillText(text, bx + 6, y - 11)
+}
+const stillMode = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+function tilted(g, rows, x, y, s, ang) { // a turned sprite, drawn as one image so its pixels don't show seams; (x, y) = the middle of its feet
+  const c = document.createElement('canvas'); c.width = 32 * s; c.height = 20 * s; const o = c.getContext('2d'); o.scale(2, 2); pix(o, rows, 0, 0, s)
+  g.save(); g.translate(x, y); g.rotate(ang); g.imageSmoothingEnabled = false; g.drawImage(c, -8 * s, -10 * s, 16 * s, 10 * s); g.restore()
+}
+
+// Clawd under your check-in (round 4, version A: copies you): each tap gets acted out, then a line once all four are in.
+const ECHO = {
+  energy: [[2, 'low battery. me too'], [3, 'steady on'], [5, 'fully charged!']], // 1-2 low, 3 middling, 4-5 high, as the poses
+  mood: [[2, 'a grey one. noted'], [3, 'mood: so-so'], [5, 'but a good mood!']],
+  motivation: [[2, 'slow start. fine'], [3, 'motivation: medium'], [5, 'motivation: full!']],
+  focus: [[2, 'focus: scattered'], [3, 'focus... medium-ish'], [5, 'laser focus']] }
+let echo = null
+function echoTap(cv, k, v, picks, restart = true) { // picks: all four answers so far; a redraw without a new tap keeps the scene going
+  if (!restart && echo) { echo.cv = cv; echo.picks = { ...picks }; return echoFrame() }
+  echo = { cv, k, v, t0: performance.now(), picks: { ...picks } }
+  cancelAnimationFrame(echo.raf); echoFrame()
+}
+function echoFrame() {
+  const e = echo; if (!e || !e.cv.isConnected) return
+  const g = e.cv.getContext('2d'), W = e.cv.width / 2, H = e.cv.height / 2, t = Math.floor((performance.now() - e.t0) / 125), s = 4
+  g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H)
+  const all = ['energy', 'mood', 'motivation', 'focus'].every(q => e.picks[q]), lo = e.v <= 2, hi = e.v >= 4
+  let rows = clawdRows(t % 16 == 0 ? 'closed' : 'open'), dy = 0, rot = 0, sparkle = false
+  if (t < 24 && e.k) {
+    if (e.k == 'energy') { rows = lo ? clawdRows('closed', 0, 2) : hi ? clawdRows('happy', 0, t % 4 < 2 ? 1 : 0, true) : clawdRows('open'); rot = lo ? -.08 : 0; dy = hi && t % 4 < 2 ? 3 : 0 }
+    if (e.k == 'mood') { rows = lo ? clawdRows('closed') : hi ? clawdRows('happy', 0, 0, true) : clawdRows('open'); dy = hi && t >= 2 && t < 6 ? 4 : 0 }
+    if (e.k == 'motivation') { rows = hi ? withArms(clawdRows('happy', 0, 1, true)) : lo ? clawdRows('open', 0, 2) : clawdRows('open'); dy = hi && t % 4 < 2 ? 5 : 0; sparkle = hi }
+    if (e.k == 'focus') rows = hi ? clawdRows('wide') : clawdRows('open', Math.floor(t / (lo ? 1 : 3)) % 2 ? 1 : -1)
+  } else if (all) { const avg = (e.picks.energy + e.picks.mood + e.picks.motivation + e.picks.focus) / 4; rows = clawdRows(avg >= 3 ? 'happy' : 'open', 0, 0, avg >= 3) }
+  const cx = 36, foot = H - 1
+  tilted(g, rows, cx, foot - dy, s, rot)
+  if (sparkle) [[-22, -18], [20, -14], [-14, -26], [16, -24]].forEach(([dx, dy2], j) => { if ((t + j) % 2) { g.fillStyle = ECL.C; g.fillRect(cx + dx, foot + dy2, 2, 2) } })
+  const line = t < 24 && e.k ? ECHO[e.k].find(([max]) => e.v <= max)[1] : all ? ((e.picks.energy + e.picks.mood + e.picks.motivation + e.picks.focus) / 4 < 3 ? 'got it. gentle start' : "got it. let's go") : ''
+  if (line) { // beside Clawd, not over it: the form has no room above
+    g.font = '600 10px "JetBrains Mono", monospace'; const w = Math.ceil(g.measureText(line).width) + 12, bx = cx + 38, by = foot - 30
+    g.fillStyle = '#fff'; g.strokeStyle = ECL.K; g.lineWidth = 1.5; g.beginPath(); g.roundRect(bx, by, w, 17, 3); g.fill(); g.stroke()
+    g.beginPath(); g.moveTo(bx, by + 6); g.lineTo(bx - 5, by + 9); g.lineTo(bx, by + 12); g.fill(); g.stroke(); g.fillRect(bx - 1, by + 7, 3, 4)
+    g.fillStyle = ECL.K; g.fillText(line, bx + 6, by + 12)
+  }
+  if (!stillMode() && t < 24) e.raf = requestAnimationFrame(echoFrame) // plays 3 s a tap, then rests
+}
+
+let lastKey = '', scrollMem = {};
+function render() {
+  fns = []; STEPS = steps(); const st = STEPS[S.i]; let h = '';
+  h += '<div class="steps">' + STEPS.map((_, k) => `<span class="${k <= S.i ? 'on' : ''}"></span>`).join('') + '</div>';
+  h += `<div class="top"><span>${D.weekday} ${D.today.slice(8)} ${new Date(D.today).toLocaleString('en-GB', { month: 'short' })}</span><button class="x" aria-label="Close" data-f="${on(() => send({ briefing: 'close' }))}">✕</button></div>`;
+  const weekN = weekProjects().length;
+
+  if (st === 'checkin') {
+    h += `<span class="lbl">Good morning</span><h1>Morning${D.name ? ', ' + esc(D.name) : ''}. How are you arriving?</h1><p class="intro">${S.err ? '<span class="warn">' + S.err + '</span>' : 'Four taps, then we look at the work.'}</p><div class="body" style="gap:16px;margin-top:8px">` +
+      ['energy', 'mood', 'motivation', 'focus'].map(q => `<div style="display:flex;justify-content:space-between;align-items:center;font-size:15px"><span>${q}</span><span class="seg2" style="display:flex;gap:6px">${[1, 2, 3, 4, 5].map(v => `<button class="s${v <= S.r[q] ? ' on' : ''}" style="width:30px;height:18px" aria-label="${q} ${v}" data-f="${on(() => { S.r[q] = v; S.tap = [q, v, true]; render(); })}"></button>`).join('')}</span></div>`).join('') + '<canvas id="echo" width="640" height="104" aria-hidden="true" style="width:320px;height:52px;display:block"></canvas></div>';
+  }
+  if (st === 'review' && S.pi < ORDER.length) {
+    const p = ORDER[S.pi], ch = S.choice[p.id], asks = D.asks.filter(a => a.project === p.id), waiting = p.group === 'waiting';
+    const tri = [['week', 'this week'], ['later', 'later'], [p.group === 'new' ? 'drop' : 'done', p.group === 'new' ? 'skip it' : 'it\u2019s done']].map(o => `<button class="b${ch === o[0] ? ' on' : ''}" data-f="${on(() => { S.choice[p.id] = ch === o[0] ? '' : o[0]; render(); })}">${o[1]}</button>`).join('');
+    h += `<span class="lbl">${esc(p.area)} · project ${S.pi + 1} of ${ORDER.length}</span><h1>${esc(p.name)}</h1><div class="body" style="gap:10px">`;
+    h += `<p class="intro" style="font-size:15px;color:#f1efe8;margin:0">${esc(p.summary)}</p>`;
+    if (p.test) h += `<div class="grp"><span>the hypothesis</span></div><div class="ln" style="font-size:14px">${esc(p.test.hypothesis)}</div><div class="grp"><span>tested against</span></div><div class="ln" style="font-size:14px">${esc(p.test.against)}</div>`;
+    if (p.done.length) h += '<div class="grp"><span>done so far</span></div>' + p.done.map(t => `<div class="ln" style="font-size:13.5px">✓ ${esc(t)}</div>`).join('');
+    if (waiting) {
+      const wa = S.waitAns[p.id], wb = (v, l) => `<button class="b${wa === v ? ' on' : ''}" data-f="${on(() => { S.waitAns[p.id] = wa === v ? '' : v; if (v !== 'yes') S.waitNote[p.id] = ''; render(); })}">${l}</button>`;
+      h += `<div class="grp"><span>has their feedback come in?</span></div><div class="seg">${wb('yes', 'yes')}${wb('chase', 'not yet, chase')}${wb('wait', 'not yet, wait')}</div>`;
+      if (wa === 'yes') h += `<div class="field"><input id="wn" data-wait="${p.id}" value="${esc(S.waitNote[p.id] || '')}" placeholder="what did they say, or what's next?"></div>`;
+    }
+    const k16 = t => t.trim().toLowerCase(), have = new Set(p.left.map(x => k16(x.t)));
+    const left = p.left.concat(asks.filter(a => !have.has(k16(a.t))).map(a => ({ t: a.t, ask: true, stage: a.stage })));
+    if (left.length) {
+      h += `<div class="grp"><span>what's left · I've ticked what I'd do this week</span></div>`;
+      const STAGE = [['make', 'making it'], ['publish', 'getting it out'], ['admin', 'admin and asks']];
+      const wl = left.filter(x => x.stage === 'waiting'); // shown, not tickable: someone else's move
+      if (wl.length) h += '<div class="note" style="margin:4px 0 0;color:#a9a79f">waiting on others</div>' + wl.map(x => `<div class="ln" style="font-size:13.5px;color:#a9a79f">⧗ ${esc(x.t)}</div>`).join('');
+      STAGE.forEach(([k, label]) => { const xs = left.filter(x => (x.stage || 'admin') === k); if (!xs.length) return;
+        h += `<div class="note" style="margin:4px 0 0;color:#a9a79f">${label}</div>` + xs.map(x => {
+          const onx = x.ask ? S.askOn[x.t] : S.left[p.id][x.t], gone = (S.doneT[p.id] || {})[x.t];
+          const tick = on(() => { if (gone) return; if (x.ask) S.askOn[x.t] = !onx; else { S.left[p.id][x.t] = !onx; (S.leftMine[p.id] = S.leftMine[p.id] || {})[x.t] = 1 } if (!onx && !S.choice[p.id]) S.choice[p.id] = 'week'; render(); });
+          const mark = on(() => { (S.doneT[p.id] = S.doneT[p.id] || {})[x.t] = !gone; if (!gone) { S.left[p.id][x.t] = false; S.askOn[x.t] = false; } render(); });
+          return `<div class="pl${onx && !gone ? ' picked' : ''}" style="${gone ? 'opacity:.5' : ''}" data-f="${tick}"><span class="chk${onx && !gone ? ' on' : ''}"></span><span class="pt"><div class="pn" style="font-weight:400;white-space:normal;${gone ? 'text-decoration:line-through' : ''}">${esc(x.t)}</div>${x.ask ? '<div class="pg" style="color:#ffb02e">new from a routine</div>' : x.due ? `<div class="pg">due ${x.due.slice(8)}</div>` : ''}</span>${x.ask ? '' : `<button class="b" data-f="${mark}">${gone ? 'undo' : 'already done'}</button>`}</div>`; }).join(''); });
+    }
+    h += `<div class="grp"><span>this project</span></div><div class="seg">${tri}${p.link ? `<button class="b" data-f="${on(() => send({ open: p.link }))}">open its chat ↗</button>` : ''}</div></div>`;
+  }
+  if (st === 'review' && S.pi >= ORDER.length) {
+    h += `<span class="lbl">where we left off · the quiet ones</span><h1>Untouched for over a week</h1><p class="intro">Keep any of these on this week, or let them rest.</p><div class="body">` + QUIET.map(p => projRow(p, [['week', 'week'], ['later', 'later'], ['done', 'done']])).join('') + '</div>';
+  }
+  if (st === 'new') {
+    h += `<span class="lbl">anything new</span><h1>What else is on your plate?</h1><p class="intro">Add a new project, or a small task that isn't a project. Asks from your routines are below; add the ones that matter this week.</p><div class="body">`;
+    h += `<div class="field"><input id="np" data-d="p" placeholder="+ new project" value="${esc(S.drafts.p)}"><button class="b" data-f="${on(addProject)}">add</button></div>`;
+    h += `<div class="field"><input id="nt" data-d="t" placeholder="+ small task this week" value="${esc(S.drafts.t)}"><button class="b" data-f="${on(addTask)}">add</button></div>`;
+    if (S.newProjects.length) h += '<div class="grp"><span>new projects</span></div>' + S.newProjects.map(n => `<div class="task">★ ${esc(n)}</div>`).join('');
+    if (S.tasks.length) h += '<div class="grp"><span>small tasks</span></div>' + S.tasks.map(t => `<div class="task">· ${esc(t)}</div>`).join('');
+    const free = D.asks.filter(a => !(P[a.project] && S.choice[a.project] === 'week'));
+    if (free.length) h += '<div class="grp"><span>from your routines</span></div>' + free.map(a => `<div class="task"><button class="chk${S.askOn[a.id] ? ' on' : ''}" aria-label="add to this week" data-f="${on(() => { S.askOn[a.id] = !S.askOn[a.id]; render(); })}"></button><span>${coTag(a.co)}${esc(a.t)}<br><span style="font-size:13px;color:#d6d3cb">${esc(a.sub || a.routine)}</span></span></div>`).join('');
+    h += '</div>';
+  }
+  if (st === 'week') { // the week as it stands: picked projects with the tasks ticked for them, small tasks, and anything to add
+    h += `<span class="lbl">this week</span><h1>Your week: ${weekN} project${weekN === 1 ? '' : 's'}</h1><p class="intro">${weekN > 5 ? '<span class="warn">More than five. Take one or two off if you can.</span>' : 'With the tasks you ticked for each. Add or take off anything.'}</p><div class="body">`;
+    h += weekProjects().map(p => { const picked = Object.keys(S.left[p.id] || {}).filter(t => S.left[p.id][t]).concat(D.asks.filter(a => a.project === p.id && (S.askOn[a.id] || S.askOn[a.t])).map(a => a.t)).filter((t, k, l) => l.findIndex(u => u.trim().toLowerCase() === t.trim().toLowerCase()) === k);
+      return `<div class="pl picked" style="align-items:flex-start"><span class="pt"><div class="pn">${coTag(p.area === 'new' ? 'new' : p.area)}${esc(p.name)}</div>${picked.length ? picked.map(t => `<div class="pg" style="white-space:normal">· ${esc(t)}</div>`).join('') : `<div class="pg" style="white-space:normal">${esc(p.gist || p.next)}</div>`}</span>${p.id.startsWith('new') ? '' : `<button class="b" data-f="${on(() => { S.choice[p.id] = 'later'; render(); })}">not this week</button>`}</div>`; }).join('');
+    const extra = S.tasks.map(t => ['', t]).concat(D.asks.filter(a => S.askOn[a.id] && S.choice[a.project] !== 'week').map(a => [a.co, a.t]));
+    h += '<div class="grp"><span>small tasks</span><span>' + extra.length + '</span></div>' + extra.map(x => `<div class="task"><span>${coTag(x[0])}${esc(x[1])}</span></div>`).join('');
+    h += `<div class="field"><input id="nt" data-d="t" placeholder="+ small task this week" value="${esc(S.drafts.t)}"><button class="b" data-f="${on(addTask)}">add</button></div>`;
+    const rest = D.projects.filter(p => S.choice[p.id] !== 'week' && S.choice[p.id] !== 'done');
+    h += '<div class="grp"><span>add another project</span></div>' + `<div class="field"><input id="np" data-d="p" placeholder="+ new project" value="${esc(S.drafts.p)}"><button class="b" data-f="${on(addProject)}">add</button></div>`;
+    if (rest.length) h += rest.map(p => `<div class="pl"><span class="pt"><div class="pn" style="font-weight:400">${coTag(p.area)}${esc(p.name)}</div></span><button class="b" data-f="${on(() => { S.choice[p.id] = 'week'; render(); })}">+ this week</button></div>`).join('');
+    h += '</div>';
+  }
+  if (st === 'paper') { // Anne's layout A (30 Oct): each project a block, what it is and why in plain words, today's steps ticked under it
+    const PA = PAPER, sent = new Set(PA.sent || []), cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+    const tick = (key, on1) => `<span class="pp-ck${on1 ? ' on' : ''}"></span>`;
+    const taskRow = (pid, x, n, i) => { const k = pkey(pid, x.t), o = S.order.includes(k);
+      return `<div class="pp-st" data-f="${on(() => toggleToday(k))}">${tick(k, o)}${n > 1 ? `<span class="pp-num">Step ${i + 1}</span>` : ''}<span class="pp-sx"><b>${esc(x.title)}</b>${x.detail ? `<span>${linked(x.detail)}</span>` : ''}${daynote(pid, x.t)}</span>${editBtn(k)}</div>`; };
+    const daynote = (pid, t) => { const d = S.dayset[pid + '|' + t]; return d && d !== D.today ? `<span class="pp-proj">Moved to ${new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</span>` : ''; };
+    const back = `<button class="back wide" data-f="${on(() => set({ fold: '' }))}">← paper</button>`;
+    h += `<div class="pp-mast"><canvas class="pp-mini" width="60" height="36" data-mini></canvas><span>Your paper</span></div><div class="body pp${S.fold ? '' : ' pp-fade'}" data-scroll>`;
+    if (S.fold === 'list') {
+      h += `<p class="pp-open">Also on your list. Tick any you’ll get to today.</p>` + (PA.also || []).map(x => { const k = pkey(x.proj, x.t), o = S.order.includes(k);
+        return `<div class="pp-st" data-f="${on(() => toggleToday(k))}">${tick(k, o)}<span class="pp-sx"><b>${esc(x.title)}</b><span class="pp-proj">${esc(x.name)}</span><span>${linked(x.why)}</span>${daynote(x.proj, x.t)}</span>${editBtn(k)}</div>`; }).join('');
+      const parked = (D.asks || []).filter(a => a.routine === 'chief-of-staff-inbox');
+      if (parked.length) h +=  parked.map(a => { const k = 'ask|' + a.id, o = S.order.includes(k);
+        return `<div class="pp-st" data-f="${on(() => toggleToday(k))}">${tick(k, o)}<span class="pp-sx"><b>${esc((t => t[0].toUpperCase() + t.slice(1))(a.t.replace(/^Look at: /, '')))}</b><span class="pp-proj">From your messages, parked by your agents</span>${a.sub || a.open ? `<span>${esc(a.sub ? a.sub.replace(/([^.!?])$/, '$1.') : '')}${a.open ? ` <a class="lk" data-f="${on(() => send({ open: a.open }))}">Open ↗</a>` : ''}</span>` : ''}</span></div>`; }).join('');
+    } else if (S.fold === 'ideas') {
+      h += `<p class="pp-open">Some stuff the agents came up with:</p>` + PA.ideas.map(g => `<section class="pp-blk"><div class="pp-ph"><span class="pp-pn">${esc(g.goal)}</span></div>${g.say ? `<p class="pp-say">${linked(g.say)}</p>` : ''}` +
+        g.picks.map(x => sent.has(x.id) ? `<div class="pp-st" style="opacity:.6">${tick('', true)}<span class="pp-sx"><b>${esc(x.t)}</b><span>Already with your agents.</span></span></div>`
+          : `<div class="pp-st" data-f="${on(() => { S.ideas[x.id] = !S.ideas[x.id]; render(); })}">${tick('', S.ideas[x.id])}<span class="pp-sx"><b>${esc(x.t)}</b>${x.detail ? `<span>${linked(x.detail)}</span>` : ''}</span></div>`).join('') + '</section>').join('');
+      const HU = PA.headsup || {};
+      if (HU.items && HU.items.length) h += `<p class="pp-open">Heads-up: when you’re planning for ${esc(HU.for)}, here’s what should be on your radar:</p>` + HU.items.map(t => `<p class="pp-say">${linked(t).replace(/^([^:<]{2,40}):/, '<b>$1:</b>')}</p>`).join('');
+    } else {
+      const anyTicks = (PA.focus || []).some(f => (f.tasks || []).length)
+      // Anne's pick, 30 Nov ("tiles are best"): every live project in its own tile, few words, detail on a tap; pick for this week and today from there. Same size for all (her word).
+      const G = D.glance || { need: [], sug: [], week: [], rest: [] }, FB = Object.fromEntries((PA.focus || []).map(f => [f.proj, f])), A = G.asks || [];
+      const dn = a => a === 'today' ? 0 : +(/^(\d+)d/.exec(a || '') || [0, 99])[1], seenT = new Set();
+      const T = [].concat(G.need || [], G.sug || [], G.week || [], G.rest || []).filter(r => !seenT.has(r.id) && seenT.add(r.id)).sort((a, b) => dn(a.age) - dn(b.age));
+      if (!S.wk) { S.wk = Object.fromEntries(T.filter(r => (P[r.id] || {}).thisWeek).map(r => [r.id, true])); T.forEach(r => { if (S.choice[r.id] !== 'done' && S.choice[r.id] !== 'drop') S.choice[r.id] = S.wk[r.id] ? 'week' : 'later'; }); } S.on = S.on || {}; // the tiles are the week's picks; the saved choice follows them
+      const nQ = T.filter(r => r.kind === 'ask').length + A.length, wk = T.filter(r => S.wk[r.id]);
+      h += `<p class="pp-open">${T.length} live projects${nQ ? ` · <b>${nQ} wait on a call from you</b>` : ''}</p>`;
+      h += `<div class="tw"><div class="tw-h">THIS WEEK</div><div class="tw-s">${wk.length ? wk.map(r => `<span class="tw-slot on">${S.on[r.id] ? '★ ' : ''}${esc(r.name)}</span>`).join('') : '<span class="tw-slot">Tap a project to pick it for this week</span>'}</div></div>`;
+      h += '<div class="tl-g">' + T.map(r => { const k = (P[r.id] || {}).kind, quiet = /quiet/.test(r.age), mark = S.on[r.id] ? '★ today' : S.wk[r.id] ? '☆ week' : r.age;
+        return `<button class="tl${quiet ? ' quiet' : ''}${S.wk[r.id] ? ' wk' : ''}${S.on[r.id] ? ' td' : ''}" data-f="${on(() => set({ tOpen: r.id }))}">${r.kind === 'ask' ? '<span class="tl-q" title="A question waits on you">?</span>' : ''}${S.on[r.id] ? '<canvas class="tl-cl" width="32" height="20" data-cl></canvas>' : ''}<span class="tl-dot" style="background:${coCol((P[r.id] || {}).area)}"></span><span class="tl-n">${esc(r.name)}</span>${r.stands ? `<span class="tl-l">${esc(r.stands)}</span>` : ''}<span class="tl-b"><canvas class="tl-h" width="52" height="22" data-th="${k === 'uphill' ? 'up' : k === 'downhill' ? 'down' : 'top'}|${coCol((P[r.id] || {}).area)}" title="${k === 'uphill' ? 'still being figured out' : k === 'downhill' ? 'being done' : 'going'}"></canvas><span class="${S.on[r.id] || S.wk[r.id] ? 'tl-pin' : 'tl-a'}">${esc(mark)}</span></span></button>`; }).join('') + '</div>';
+      if (A.length) h += `<button class="pp-fold gl-qf" aria-expanded="${!!S.qOpen}" data-f="${on(() => set({ qOpen: !S.qOpen }))}"><span>${A.length === 1 ? 'A question' : A.length + ' questions'} from other chats</span><b>${S.qOpen ? '▾' : '▸'}</b></button>` + (S.qOpen ? A.map(a => `<div class="gl"><button class="gl-row" data-f="${on(() => send({ open: a.open }))}"><span class="gl-top"><span class="gl-n">${esc(a.name)}</span><span class="gl-age">${esc(a.age)}</span></span><span class="gl-act ask">${esc(a.act)}&nbsp;↗</span></button></div>`).join('') : '');
+      const r = T.find(x => x.id === S.tOpen);
+      if (r) { const f = FB[r.id] || {}, p = P[r.id] || {}, ts = f.tasks || [];
+        TS = `<div class="tl-scrim" data-f="${on(() => set({ tOpen: '' }))}"></div><div class="tl-sh" role="dialog" aria-modal="true"><div class="tl-sh-h"><span><span class="tl-dot" style="background:${coCol(p.area)}"></span>${esc(r.name)}</span><button class="tl-x" aria-label="Close" data-f="${on(() => set({ tOpen: '' }))}">×</button></div>` +
+          `<div class="tl-sh-b">${p.summary ? `<p>${esc(p.summary)}</p>` : f.say || f.what ? stepsOf(f.say || f.what) : ''}${ts.map((x, i) => taskRow(f.proj, x, ts.length, i)).join('')}` +
+          (r.kind === 'ask' ? `<div class="tl-ask"><small>WAITS ON YOU · the ? clears once you answer</small>${esc(r.act)}${r.open ? `<a class="lk" data-f="${on(() => send({ open: r.open }))}">answer in its chat ↗</a>` : ''}</div>` : r.kind === 'sug' && r.act ? `<p class="tl-sug">Suggested next: ${esc(r.act)}</p>` : '') +
+          `<div class="tl-pk"><button aria-pressed="${!!S.wk[r.id]}" data-f="${on(() => { S.wk[r.id] = !S.wk[r.id]; S.choice[r.id] = S.wk[r.id] ? 'week' : 'later'; if (!S.wk[r.id]) S.on[r.id] = false; send({ project: r.id, patch: { active_week: S.wk[r.id] ? D.monday : '' } }); render(); })}">This week<small>one of the week’s few</small></button><button aria-pressed="${!!S.on[r.id]}" data-f="${on(() => { S.on[r.id] = !S.on[r.id]; if (S.on[r.id] && !S.wk[r.id]) { S.wk[r.id] = true; S.choice[r.id] = 'week'; send({ project: r.id, patch: { active_week: D.monday } }); } render(); })}">Today<small>your steps come next</small></button></div><button class="tl-done" aria-pressed="${S.choice[r.id] === 'done'}" data-f="${on(() => { const d = S.choice[r.id] === 'done'; S.choice[r.id] = d ? (S.wk[r.id] ? 'week' : 'later') : 'done'; if (!d) { S.wk[r.id] = false; S.on[r.id] = false; } render(); })}">${S.choice[r.id] === 'done' ? '✓ marked done · undo' : 'It’s done'}</button>` +
+          `<p class="tl-meta">${p.kind === 'uphill' ? 'Still being figured out' : p.kind === 'downhill' ? 'Being done' : 'Going'} · last moved ${esc(r.age)}${r.open || p.link ? ` · <a class="lk" data-f="${on(() => send({ open: r.open || p.link }))}">open the project chat ↗</a>` : ''}</p></div></div>`; }
+      if (PA.friday && PA.friday.items) h += `<p class="pp-say"><b>On Friday you wanted this on your radar today:</b> ${PA.friday.items.map(t => linked(t)).join(' ')}</p>`;
+      const ready = (D.asks || []).filter(a => a.kind === 'use' && a.open && a.routine !== 'chief-of-staff-inbox'); // prepped things she opens (the shopping list), never bare tasks
+      if (ready.length) h += ready.map(a => `<p class="pp-also">Also ready for you: ${a.open ? `<a class="lk" data-f="${on(() => send({ open: a.open }))}">${esc(cap(a.t.replace(/^Look at: /, '')))} ↗</a>` : esc(a.t)}</p>`).join('');
+      const W = D.waiting || []; // chats whose last turn ended on a question to her; answering there clears it
+      // the chats' questions are in "Needs you" above (30 Nov): not listed twice
+      const parked = (D.asks || []).filter(a => a.routine === 'chief-of-staff-inbox'), nA = (PA.also || []).length + parked.length, nI = (PA.ideas || []).reduce((n, g) => n + g.picks.length, 0), hu = (PA.headsup || {}).items || [];
+      if (nA) h += `<button class="pp-fold" data-f="${on(() => set({ fold: 'list' }))}"><span>${nA} more on your list</span><b>▸</b></button>`;
+      if (nI || hu.length) h += `<button class="pp-fold" data-f="${on(() => set({ fold: 'ideas' }))}"><span>${[nI ? nI + ' idea' + (nI > 1 ? 's' : '') : '', hu.length ? ((PA.headsup || {}).for || '').split(' ')[0] + ' heads-up' : ''].filter(Boolean).join(' · ')}</span><b>▸</b></button>`;
+      const filed = S.front.filter(x => x.to !== 'desk' || x.ign);
+      if (filed.length) { h += `<button class="mini" style="margin-top:10px" data-f="${on(() => set({ filedOpen: !S.filedOpen }))}">${S.filedOpen ? 'hide' : 'show'} what I filed overnight · ${filed.length}</button>`; if (S.filedOpen) h += filed.map(paperRow).join('') + (S.fnote ? `<div class="fnote">${esc(S.fnote)}</div>` : ''); }
+    }
+    if (S.fold !== 'ideas') h += addField(); // ends the paper and the list, after Bosun's parked items
+    h += fbBox('paper' + (S.fold ? ', ' + S.fold : '')) + '</div>' + TS; TS = ''; // the project sheet sits outside the faded scroll, over the buttons
+  }
+  if (st === 'checkin') h += (PAPER.notice ? `<p class="nt-bar">${esc(PAPER.notice)}</p>` : '') + fbBox('check-in'); // Anne, 30 Nov: a sign-in alert doesn't belong on the bearings screen
+  if (st === 'desk') {
+    const desk = S.front.filter(x => x.to === 'desk' && !x.ign), x = desk[Math.min(S.di, desk.length - 1)];
+    h += `<span class="lbl">your desk</span><h1>${desk.length ? 'Your agents couldn\u2019t place these' : 'Your desk is clear'}</h1><div class="body">`;
+    if (x) {
+      h += `<div class="big"><span class="src">${coTag(x.co)}${esc(x.src)}</span><span class="hl">${esc(x.t)}</span><span class="note">${esc(x.why)}</span>${x.guess ? `<span class="guess"><b>Agent's guess</b>${esc(x.guess)}</span>` : ''}${x.yes ? `<span class="note">yes adds: ${esc(x.yes.t)} · ${esc(x.yes.projName)}${x.yes.act ? ' · ' + (x.yes.act === 'week' ? 'this week' : 'today') : ''}</span>` : ''}</div>`;
+      h += '<div class="vb">' + (x.yes ? `<button class="go" data-f="${on(() => { Object.assign(x, { to: 'brief', proj: x.yes.proj, projName: x.yes.projName, act: x.yes.act, task: x.yes.t, saidYes: true, why: 'The agent\u2019s guess, you said yes' }); if (x.act === 'today' && S.suggested && !S.order.includes('front|' + x.id)) S.order.push('front|' + x.id); S.fnote = ''; render(); })}">yes, do that</button>` : '');
+      h += `<div style="display:flex;gap:6px"><button class="b" style="flex:3" data-f="${on(() => set({ sheet: x.id }))}">ignore, act or move it</button>`;
+      h += `<button class="b" style="flex:2" data-f="${on(() => set({ di: (S.di + 1) % desk.length }))}">not now, tomorrow</button></div></div>`;
+    } else h += '<p class="intro">Everything on it has a place now.</p>';
+    if (S.fnote) h += `<div class="fnote">${esc(S.fnote)}</div>`;
+    h += '</div>';
+  }
+  if (st === 'doing') { // Anne's pick, 27 Nov: option 1, tap what you're on, then your own steps; the project's next step is only a reminder
+    S.on = S.on || {}; S.adding = S.adding || {};
+    const G = D.glance || {}, seen = new Set(), ids = [].concat(G.need || [], G.week || [], G.rest || []).map(x => x.id).filter(id => P[id] && !seen.has(id) && seen.add(id));
+    const picked = ids.filter(id => S.on[id]), shown = S.allChips ? ids : ids.filter((id, i) => i < 4 || S.on[id]);
+    h += `<span class="lbl">today</span><h1>What are you on today?</h1><p class="intro">Tap the projects you’re on, then write your steps. A project’s next step shows only as a reminder.</p><div class="body">`;
+    h += `<canvas class="dg-hill" width="600" height="150" data-hill aria-label="your day: a flag for each project you picked, a mark for each step"></canvas>`;
+    h += '<div class="dg-chips">' + shown.map(id => `<button class="dg-chip" aria-pressed="${!!S.on[id]}" data-f="${on(() => { S.on[id] = !S.on[id]; render(); })}"><span class="dg-cd" style="background:${coCol(P[id].area)}"></span>${esc(P[id].name)}</button>`).join('') +
+      (ids.length > 4 ? `<button class="dg-chip more" data-f="${on(() => set({ allChips: !S.allChips }))}">${S.allChips ? 'fewer' : `+ ${ids.filter((id, i) => i >= 4 && !S.on[id]).length} more`}</button>` : '') + '</div>';
+    h += picked.map((id, n) => { const p = P[id], ms = (S.mine[id] || []).map((m, k) => [m, k]).filter(([m]) => m.t.trim()), rem = p.reminder || ''; // one whole step in plain words, or none (make_briefing.py unit())
+      const stp = ms.map(([m, k]) => `<div class="dg-st"><span class="dg-bx"></span><textarea rows="1" data-ms="${esc(id)}|${k}" aria-label="Your step on ${esc(p.name)}">${esc(m.t)}</textarea><button class="dg-x" aria-label="Delete this step" data-f="${on(() => { m.t = ''; S.order = S.order.filter(x => x !== id + '|mine|' + k); render(); })}">×</button></div>`).join('');
+      const add = ms.length && !S.adding[id] ? `<button class="dg-more" data-f="${on(() => { S.adding[id] = 1; render(); const f = document.getElementById('w-' + id); if (f) f.focus(); })}">+ another step</button>`
+        : `<div class="dg-st new"><span class="dg-bx"></span><input id="w-${esc(id)}" data-d="w|${esc(id)}" value="${esc(S.drafts['w|' + id] || '')}" placeholder="+ a step, in your words · enter adds" aria-label="Add a step on ${esc(p.name)}"></div>`;
+      const hint = rem && !ms.some(([m]) => m.t.trim() === rem) ? `<div class="dg-hint">Reminder: ${esc(rem)} <button data-f="${on(() => { keepDrafts(); (S.mine[id] = S.mine[id] || []).push({ t: rem, stage: 'make' }); S.order.push(id + '|mine|' + (S.mine[id].length - 1)); render(); })}">add it</button></div>` : '';
+      return `<div class="dg-on"><div class="dg-nm"><span class="dg-no">${n + 1}</span>${esc(p.name)}</div>${stp}${add}${hint}</div>`; }).join('');
+    const other = todayList().filter(c => !c.mine);
+    if (other.length) h += `<div class="grp"><span>also on today’s list</span></div>` + other.map(c => `<div class="pl picked" data-f="${on(() => toggleToday(c.key))}"><span class="chk on"></span><span class="pt"><div class="pn" style="font-weight:400;white-space:normal">${esc(c.t)}</div><div class="pg">${esc(c.from || '')} · tap to drop</div></span></div>`).join('');
+    h += addField() + '</div>';
+  }
+  if (st === 'today') {
+    const all = ranked(), freeMin = D.free ? D.free.reduce((a, f) => a + f[1] - f[0], 0) : null;
+    const ag = weekProjects().filter(p => p.agent);
+    h += `<span class="lbl">today</span><h1>What do you get to today?</h1><p class="intro">${freeMin === null ? 'Calendar not loaded.' : `About ${Math.round(freeMin / 30) / 2} free hours between meetings.`} I've ticked what I'd do first, and why. Change anything.</p><div class="body">`;
+    const groups = []; all.forEach(c => { const g = c.group !== undefined ? c.group : c.from.split(' · ')[0]; let G = groups.find(x => x.g === g); if (!G) groups.push(G = { g, xs: [] }); G.xs.push(c); });
+    const wp = todayProjects(), byName = Object.fromEntries(wp.map(p => [p.name, p]));
+    wp.forEach(p => groups.some(G => G.g === p.name) || groups.push({ g: p.name, xs: [] })); // every live project gets a place to type today's task, this week's or not
+    const rankG = G => G.g === 'from your calendar' ? 0 : G.g === '' ? 3 : G.xs.length ? 1 : 2;
+    groups.sort((a, b) => rankG(a) - rankG(b)); // calendar first, then projects with something on, then the rest, loose tasks last
+    const l = todayList(), outN = l.filter(c => c.stage === 'publish').length;
+    h += `<div class="tally"><span class="lt do">doing it <b>${l.length - outN}</b></span><span class="lt out">getting it out <b>${outN}</b></span></div>`;
+    const row = (c, G) => { const j = S.order.indexOf(c.key), sub = G.g ? (c.from.includes(' · ') ? esc(c.from.split(' · ').slice(1).join(' · ')) : '') : esc(c.from);
+      const tag = c.mine ? `<button class="tg sw${c.stage === 'publish' ? ' out' : ''}" title="switch level" data-f="${on(() => { c.mine.stage = c.mine.stage === 'publish' ? 'make' : 'publish'; render(); })}">${c.stage === 'publish' ? 'getting it out' : 'doing'} ⇄</button>` : c.stage === 'publish' ? '<span class="tg out">getting it out</span>' : '';
+      if (c.cal) return `<div class="pl cal${j >= 0 ? ' picked' : ''}"><button class="chk${j >= 0 ? ' on' : ''}" aria-label="Put it on today's list" data-f="${on(() => toggleToday(c.key))}"></button><span class="pt"><input class="rw" data-cal="${c.key}" value="${esc(c.t)}" aria-label="Reword this calendar block"><div class="pg">${esc(c.from.split(' · ')[1])}${j < 0 ? ' · tick to add it' : ''}</div></span></div>`;
+      return `<div class="pl${j >= 0 ? ' picked' : ''}" data-f="${on(() => toggleToday(c.key))}"><span class="chk${j >= 0 ? ' on' : ''}"></span><span class="pt"><div class="pn" style="font-weight:400;white-space:normal">${esc(c.t)}</div><div class="pg" style="white-space:normal">${sub}${c.why ? (sub ? ' · ' : '') + '<span style="color:#ffb02e">' + c.why + '</span>' : ''}</div></span>${tag}${j >= 0 ? `<span class="num" style="font-family:JetBrains Mono;color:#ffb02e">${j + 1}</span>` : ''}</div>`; };
+    h += groups.map(G => { const p = byName[G.g], w = p && 'w|' + p.id, nl = p ? (p.left || []).filter(x => x.stage !== 'waiting').length : 0;
+      const head = `<div class="grp"><span>${esc(G.g || 'small tasks and routine asks')}</span>${p ? `<span class="gacts">${nl ? `<button class="mini" data-f="${on(() => { S.more[p.id] = !S.more[p.id]; render(); })}">${S.more[p.id] ? 'fewer' : `+ its ${nl} to-do${nl > 1 ? 's' : ''}`}</button>` : ''}${p === SMALL ? '' : `<button class="mini" data-f="${on(() => { S.wOpen = p.id; render(); const f = document.getElementById('w-' + p.id); if (f) f.focus(); })}">+ in your words</button>`}${p.link ? `<button class="mini" data-f="${on(() => send({ open: p.link }))}">last chat ↗</button>` : ''}</span>` : ''}</div>`;
+      const field = p && S.wOpen === p.id ? `<div class="field sm"><input id="w-${esc(p.id)}" data-d="${esc(w)}" value="${esc(S.drafts[w] || '')}" placeholder="today for this, in your words · enter adds" aria-label="Today for ${esc(p.name)}"></div>` : '';
+      return head + field + G.xs.map(c => row(c, G)).join(''); }).join('');
+    h += `<div class="field sm" style="margin-top:8px"><input id="nt" data-d="t" value="${esc(S.drafts.t)}" placeholder="+ a task outside your projects · enter adds" aria-label="A task outside your projects"></div>`;
+    if (D.postbox) h += `<div class="note" style="margin-top:6px">${D.postbox} small ask${D.postbox > 1 ? 's' : ''} from your agents also wait in the 12:30 postbox, unless you pick them here.</div>`;
+    if (ag.length) h += '<div class="grp"><span>hand to an agent while you work</span></div>' + ag.map(p => `<div class="pl${S.agentToday[p.id] ? ' picked' : ''}" style="${S.agentToday[p.id] ? 'border-color:#c4b5ff;background:rgba(196,181,255,.08)' : ''}" data-f="${on(() => { S.agentToday[p.id] = !S.agentToday[p.id]; render(); })}"><span class="chk${S.agentToday[p.id] ? ' on' : ''}" style="border-color:#c4b5ff;${S.agentToday[p.id] ? 'background:#c4b5ff' : ''}"></span><span class="pt"><div class="pn" style="font-weight:400">${esc(p.agentGist || p.agent)}</div><div class="pg">${esc(p.name)} · its brief is ready</div></span></div>`).join('');
+    h += '</div>';
+  }
+
+
+  if (S.i === STEPS.length - 1) { const w = S.mission || (todayList()[0] || {}).t, nxt = nextWorkday(D.today), n = paperMoves(nxt).length; if (w || n) h += `<p class="intro" style="margin:14px 0 10px">${w ? `Today’s win: ${esc(w)}.` : ''}${n ? ` ${n === 1 ? 'One task' : n + ' tasks'} you didn’t tick will move to ${new Date(nxt + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long' })}.` : ''}</p>`; } // she sees the win and any moves before starting (qc, 2 Nov)
+  h += `<div class="foot">${st === 'paper' && S.fold ? `<button class="back wide" data-f="${on(() => set({ fold: '' }))}">← paper</button>` : S.i || S.pi ? `<button class="back" aria-label="Back" data-f="${on(() => st === 'review' && S.pi ? set({ pi: S.pi - 1 }) : set({ i: S.i - 1 }))}">←</button>` : '<span></span>'}${st === 'review' ? `<button class="b" data-f="${on(() => set({ i: S.i + 1 }))}">skip to the rest</button>` : ''}${st === 'desk' ? (n => n ? `<span class="note">${Math.min(S.di, n - 1) + 1} of ${n} on your desk</span>` : '')(S.front.filter(x => x.to === 'desk' && !x.ign).length) : ''}`;
+  const lastCard = !QUIET.length ? ORDER.length - 1 : ORDER.length;
+  const nextFn = st === 'review' && S.pi < lastCard ? () => set({ pi: S.pi + 1 }) : () => { keepDrafts(); set({ i: S.i + 1 }); };
+  h += S.i === STEPS.length - 1 ? `<button class="go" data-f="${on(startDay)}">Start my day ▸</button>` : `<button class="go" data-f="${on(nextFn)}">${st === 'review' && S.pi < lastCard ? 'next project →' : { checkin: 'Next: your paper →', paper: D.isMonday ? 'next: anything new →' : STEPS[S.i + 1] === 'desk' ? `next: your desk ${S.front.filter(x => x.to === 'desk' && !x.ign).length} →` : 'next: what you’re on today →', desk: 'next: what you’re on today →', review: 'next: anything new →', new: 'next: what you’re on today →', week: 'next: what you’re on today →' }[st]}</button>`;
+  h += '</div>';
+  const focus = document.activeElement && document.activeElement.id;
+  if (S.sheet) h += sheet(S.front.find(x => x.id === S.sheet));
+  if (S.edit) h += editSheet(S.edit);
+  const key = st + '|' + S.fold + '|' + S.pi, old = document.querySelector('#card .body'); if (old) scrollMem[lastKey] = old.scrollTop; // every screen keeps its place, also after a fold and back (Anne, 30 Oct)
+  const top = scrollMem[key] || 0; lastKey = key;
+  document.getElementById('card').innerHTML = h;
+  const nb = document.querySelector('#card .body'); if (nb) nb.scrollTop = top;
+  const cv = document.querySelector('[data-strip]'); if (cv) drawStrip(cv);
+  const ec = document.getElementById('echo'); if (ec) { const [k, v, fresh] = S.tap || [null, 0, true]; echoTap(ec, k, v, S.r, fresh); if (S.tap) S.tap[2] = false } // Clawd under the check-in
+  document.querySelectorAll('[data-mini]').forEach(drawMini); drawHill(); document.querySelectorAll('[data-th]').forEach(cv => { const [k, col] = cv.dataset.th.split('|'), g = cv.getContext('2d'), W = cv.width, H = cv.height, hy = t => Math.round(H - 2 - (H - 8) * Math.sin(Math.PI * t)), r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }; for (let x = 0; x < W; x += 2) { const y = hy(x / W); r(x, y, 2, H - y, '#2b3442'); r(x, y, 2, 2, '#3a4657'); } const t = k === 'up' ? .3 : k === 'down' ? .72 : .5, x = Math.round(t * W), y = hy(t); r(x, y - 12, 2, 12, '#c9c4b8'); [[0, 3], [1, 4], [2, 2]].forEach(([j, n]) => r(x + 2, y - 12 + j * 2, n * 2, 2, col)); }); // the hill from frame A: going up = figuring out, coming down = being done
+  document.querySelectorAll('[data-cl]').forEach(cv => { const g = cv.getContext('2d'); ['..OOOOOOOOOOOO..','..OOOOOOOOOOOO..','..OOKOOOOOOKOO..','..OKOKOOOOKOKO..','OOOPOOOOOOOOPOOO','OOOOOOOOOOOOOOOO','..OOOOOOOOOOOO..','..OOOOOOOOOOOO..','...O.O....O.O...','...O.O....O.O...'].forEach((r, j) => [...r].forEach((ch, i) => { const c = { O: '#d97857', K: '#291f1a', P: '#ff9ea8' }[ch]; if (c) { g.fillStyle = c; g.fillRect(i * 2, j * 2, 2, 2); } })); }); // Clawd stands on today's tiles
+  document.querySelectorAll('.pp-fade').forEach(sc => { const f = () => sc.classList.toggle('pp-end', sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4); sc.addEventListener('scroll', f); f(); }); // fades only while there's more below
+  if (focus && document.getElementById(focus)) { const el = document.getElementById(focus); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+// The paper's rows and the "change this" sheet: undo, ignore and add an action are one tap each (Anne, 27 Oct).
+const DEST = { desk: ['?', 't-desk', 'your desk'], brief: ['■', 't-brief', 'brief'], learn: ['●', 't-learn', 'learning'], change: ['▲', 't-change', 'skill or rule change'], test: ['◆', 't-test', 'test idea'], drop: ['✕', 't-drop', 'dropped'] };
+const destName = x => x.to === 'brief' ? 'brief: ' + x.projName : DEST[x.to][2];
+const short40 = t => '"' + (t.length > 40 ? t.slice(0, 40) + '…' : t) + '"';
+function paperRow(x) {
+  const d = DEST[x.to];
+  return `<button class="fi${x.ign ? ' ign' : ''}" aria-label="Change: ${esc(x.t)}" data-f="${on(() => set({ sheet: x.id }))}"><i class="g ${x.ign ? 't-drop' : d[1]}">${x.ign ? '–' : d[0]}</i><span class="hl">${coTag(x.co)}${esc(x.t)}</span>` +
+    (x.ign ? '<span class="to"><span class="why">ignored · no lesson saved</span></span>' : `<span class="to"><span class="${d[1]}">→ ${esc(destName(x))}</span>${x.why ? `<span class="why">· ${esc(x.why)}</span>` : ''}${x.over ? '<i class="over">you moved it</i>' : ''}</span>`) +
+    (x.act ? `<i class="act">+ action for ${x.act === 'week' ? 'this week' : 'today'}</i>` : '') + '</button>';
+}
+function undoTo(x) {
+  if (x.over || x.ign) return x.orig.to === 'brief' ? 'back to brief: ' + x.orig.projName : x.orig.to === 'desk' ? 'back on your desk' : 'back to ' + DEST[x.orig.to][2];
+  return x.to === 'desk' ? '' : 'back on your desk · lesson once you place it';
+}
+function sheet(x) {
+  if (!x) return '';
+  const u = undoTo(x), close = on(() => set({ sheet: null }));
+  const done = note => { S.sheet = null; S.fnote = note; render(); };
+  const act = a => on(() => { const k = 'front|' + x.id;
+    if (x.act === a) { x.act = ''; S.order = S.order.filter(o => o !== k); return done('Removed the action for ' + (a === 'week' ? 'this week' : 'today') + ': ' + short40(x.t) + '.'); }
+    x.act = a; if (a === 'today' && S.suggested && !S.order.includes(k)) S.order.push(k); else if (a === 'week') S.order = S.order.filter(o => o !== k);
+    done('Added to ' + (a === 'week' ? 'this week’s' : 'today’s') + ' list: ' + short40(x.t) + '.'); });
+  const move = k => on(() => { const was = destName(x), sel = document.getElementById('fp-proj');
+    x.to = k; if (k === 'brief') { x.proj = sel.value; x.projName = sel.options[sel.selectedIndex].text; }
+    x.over = true; x.ign = false; x.why = k === 'drop' ? 'you dropped it' : '';
+    done('Kept as a lesson for ' + x.src + ': a finding like ' + short40(x.t) + ' goes to ' + destName(x) + ', not ' + was + '.'); });
+  const projs = D.projects.filter(p => p.group !== 'new').map(p => [p.id, p.name]).concat([['small-tasks', 'Small tasks']]);
+  return `<div class="sheet" role="dialog" aria-label="Change where this goes"><div class="sh"><span>change this</span><button class="cancel" data-f="${close}">cancel</button></div>
+    <span style="font-size:13.5px;font-weight:500">${esc(x.t)}</span>
+    <div class="quick">
+      <button class="qb" ${u ? '' : 'disabled'} data-f="${on(() => { x.act = ''; x.task = ''; x.saidYes = false; S.order = S.order.filter(o => o !== 'front|' + x.id); if (x.over || x.ign) { Object.assign(x, x.orig); x.over = x.ign = false; done('Undone: ' + short40(x.t) + ' is ' + u + '. The lesson from your change is dropped.'); } else { x.to = 'desk'; x.why = ''; x.over = true; done('Back on your desk: ' + short40(x.t) + '. The lesson is saved once you place it.'); } })}"><b>undo</b><span>${u ? esc(u) : 'nothing to undo'}</span></button>
+      <button class="qb" ${x.ign ? 'disabled' : ''} data-f="${on(() => { x.ign = true; done('Ignored ' + short40(x.t) + '. No lesson saved.'); })}"><b>ignore</b><span>${x.ign ? 'already ignored' : 'no lesson saved'}</span></button>
+      <button class="qb" data-f="${act('today')}"><b>add an action</b><span>${x.act === 'today' ? 'added for today · tap to remove' : 'for today'}</span></button>
+      <button class="qb" data-f="${act('week')}"><b>add an action</b><span>${x.act === 'week' ? 'added for this week · tap to remove' : 'for this week'}</span></button>
+    </div><span class="note">or send it to… (saves a lesson)</span>
+    <div class="dest${x.to === 'brief' ? ' cur' : ''}"><button class="dpick" data-f="${move('brief')}"><i class="g t-brief">■</i>Brief on</button><select id="fp-proj" aria-label="Which project">${projs.map(p => `<option value="${esc(p[0])}"${p[0] === (x.proj || 'small-tasks') ? ' selected' : ''}>${esc(p[1])}</option>`).join('')}</select></div>
+    ${['learn', 'change', 'test', 'drop'].map(k => `<button class="dest${x.to === k ? ' cur' : ''}" data-f="${move(k)}"><i class="g ${DEST[k][1]}">${DEST[k][0]}</i>${DEST[k][2][0].toUpperCase() + DEST[k][2].slice(1)}</button>`).join('')}
+  </div>`;
+}
+// Clawd brings the paper: pixel art in his palette, from the widget's own sprite.
+const stepsOf = t => { const parts = String(t).replace(/,?\s*card \d+( of [^.,;]+)?/gi, '').split(/\s*Step \d+:\s*/); return `<p class="pp-say">${linked(parts[0])}</p>` + (parts.length > 1 ? '<ol class="gl-ol">' + parts.slice(1).map(x => `<li>${linked(x.replace(/[;.]\s*$/, ''))}</li>`).join('') + '</ol>' : ''); }; // a sequence shows as steps
+const coCol = a => (D.areas || {})[(a || '').split(' ')[0]] || '#a9a79f';
+function drawHill() { // a flag per project she's on today, numbered as below, one amber mark per step she wrote; Clawd stands by the last flag
+  const cv = document.querySelector('[data-hill]'); if (!cv) return; const g = cv.getContext('2d');
+  const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, rows = (r, x, y, s, map) => r.forEach((row, j) => [...row].forEach((ch, i) => { const c = map[ch]; if (c) px(x + i * s, y + j * s, s, s, c); }));
+  const hy = t => Math.round(130 - 76 * Math.sin(Math.PI * (0.06 + 0.88 * t)));
+  px(0, 0, 600, 150, '#141a23'); [[60, 18], [180, 10], [330, 24], [470, 12], [560, 30]].forEach(([x, y]) => px(x, y, 2, 2, '#f0e6c7'));
+  for (let x = 0; x < 600; x += 3) { const y = hy(x / 600); px(x, y, 3, 150 - y, '#2b3442'); px(x, y, 3, 3, '#3a4657'); }
+  const ids = Object.keys(S.on || {}).filter(id => S.on[id] && P[id]), G = D.glance || {}, order = [].concat(G.need || [], G.week || [], G.rest || []).map(x => x.id);
+  ids.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  g.font = '600 16px "JetBrains Mono",monospace'; g.textAlign = 'left';
+  ids.forEach((id, i) => { const t = (i + 1) / (ids.length + 1), x = Math.round(t * 600), y = hy(t);
+    px(x, y - 34, 2, 34, '#c9c4b8'); rows(['XXXX..', 'XXXXXX', 'XXXXX.', 'XXX...'], x + 2, y - 34, 3, { X: coCol(P[id].area) });
+    g.fillStyle = '#f0e6c7'; g.fillText(i + 1, x + 24, y - 22);
+    (S.mine[id] || []).filter(m => m.t.trim()).forEach((_, k) => px(x - 4 + k * 12, y + 8, 8, 8, '#ffb02e')); });
+  const cx = ids.length ? Math.round(ids.length / (ids.length + 1) * 600) - 46 : 14, T = '..OOOOOOOOOOOO..', e = '..OOKOOOOOOKOO..';
+  rows([T, T, e, e, 'OOOOOOOOOOOOOOOO', 'OOOOOOOOOOOOOOOO', T, T, '...O.O....O.O...', '...O.O....O.O...'], cx, Math.min(146, hy(Math.max(0, cx + 20) / 600) + 2) - 25, 2.5, { O: '#d97857', K: '#291f1a' });
+}
+function drawMini(cv) { // Clawd and his paper beside "Your paper" (pixel art, his palette)
+  const cx = cv.getContext('2d'), CL = { O: '#d97857', K: '#291f1a', P: '#ff9ea8', B: '#f0e6c7', S: '#54575c' };
+  const sp = (rows, x, y, k) => rows.forEach((r, ry) => [...r].forEach((ch, rx) => { if (CL[ch]) { cx.fillStyle = CL[ch]; cx.fillRect(x + rx * k, y + ry * k, k, k); } }));
+  sp(['..OOOOOOOOOOOO..', '..OOOOOOOOOOOO..', '..OOKOOOOOOKOO..', '..OKOKOOOOKOKO..', 'OOOPOOOOOOOOPOOO', 'OOOOOOOOOOOOOOOO', '..OOOOOOOOOOOO..', '..OOOOOOOOOOOO..', '...O.O....O.O...', '...O.O....O.O...'], 0, 8, 2);
+  sp(['BBBBBBBBBBB', 'BKKKKKKKKKB', 'BBBBBBBBBBB', 'BSSBSSSBSSB', 'BSSBSSSBSSB', 'BSSBBBBBSSB', 'BSSBSSSBSSB', 'BBBBBBBBBBB'], 34, 9, 2);
+}
+function drawStrip(cv) {
+  const CL = { O: '#d97857', K: '#291f1a', P: '#ff9ea8', B: '#f0e6c7', S: '#54575c' }, cx = cv.getContext('2d');
+  const sprite = (rows, x, y, s) => rows.forEach((r, ry) => [...r].forEach((ch, rx) => { if (CL[ch]) { cx.fillStyle = CL[ch]; cx.fillRect(x + rx * s, y + ry * s, s, s); } }));
+  cx.fillStyle = '#161b24'; cx.fillRect(0, 0, 384, 56);
+  sprite(['..OOOOOOOOOOOO..', '..OOOOOOOOOOOO..', '..OOKOOOOOOKOO..', '..OKOKOOOOKOKO..', 'OOOPOOOOOOOOPOOO', 'OOOOOOOOOOOOOOOO', '..OOOOOOOOOOOO..', '..OOOOOOOOOOOO..', '...O.O....O.O...', '...O.O....O.O...'], 12, 14, 4);
+  sprite(['BBBBBBBBBB', 'BKKKKKKKKB', 'BBBBBBBBBB', 'BSSSSBSSSB', 'BSSSSBSSSB', 'BBBBBBBBBB', 'BSSSSBSSSB', 'BBBBBBBBBB'], 70, 16, 4);
+  cx.fillStyle = '#f1efe8'; cx.font = '700 16px "Space Grotesk", sans-serif'; cx.fillText('The overnight paper', 128, 34);
+}
+// Same words as make_briefing.py's PUBLISH and ADMIN (keep them in step): an item's level when nothing set it.
+const PUBLISH_RE = /\b(schedule|send|post|publish|go live|live page|webflow|paste|embed|upload|share|launch|list size|mailchimp|ads manager|paid test|boost)/i;
+const ADMIN_RE = /\b(log|chase|invoice|book|screenshots?|skip rates?|result|tracker|check rules|reflection|learning review)\b/i;
+const WAIT_RE = /^\s*(wait(ing)?\s+(for|on|until)|await(ing)?\b|pending\b)/i; // someone else's move: never on her list (Anne, 28 Oct)
+const levelOf = x => WAIT_RE.test(x.t) ? 'waiting' : x.stage || (ADMIN_RE.test(x.t) ? 'admin' : PUBLISH_RE.test(x.t) ? 'publish' : 'make');
+function ranked() { // suggested order: due first, then quick decisions, then routine asks, then the rest; ticks the ones that fit
+  const c = candidates().map(x => {
+    const decide = /^(say yes|approve|decide|pick|choose|read .* and (agree|approve)|agree|sign off|make the call)/i.test(x.t);
+    let why = x.due ? (x.due < D.today ? 'overdue' : x.due === D.today ? 'due today' : 'due ' + x.due.slice(8) + ' ' + new Date(x.due).toLocaleString('en-GB', { month: 'short' })) : decide ? 'quick decision, unblocks work' : x.paper ? 'you added it from the paper' : x.key.startsWith('ask|') ? 'new from a routine' : '';
+    const rank = x.carried ? 0 : x.cal ? 5 : x.due && x.due <= D.today ? 0 : decide || x.paper === 'today' ? 1 : x.due ? 2 : x.key.startsWith('ask|') || x.paper ? 3 : 4; // a calendar block is a suggestion, never pre-ticked
+    if (x.carried) why = x.carried === D.today ? 'moved to today' : 'from ' + new Date(x.carried + 'T12:00').toLocaleString('en-GB', { weekday: 'long' }).toLowerCase() + ', not closed';
+    return Object.assign({}, x, { why, rank, stage: levelOf(x) }); // waiting, then admin, then publish, as make_briefing.py
+  }).sort((a, b) => a.rank - b.rank);
+  if (!S.suggested && PAPER.focus && PAPER.focus.length) { S.suggested = true; S.order = PAPER.focus.flatMap(f => (f.tasks || []).filter(x => x.today !== false).map(x => pkey(f.proj, x.t))); S.preOrder = S.order.slice(); }
+  if (!S.suggested) { S.suggested = true; S.order = []; S.preOrder = [] } // nothing ticked for her: only what she ticks is hers (Anne, 24 Nov: five pre-ticked small tasks weren't her day)
+  return c;
+}
+function addProject() { const t = S.drafts.p.trim(); if (t) { S.newProjects.push(t); S.drafts.p = ''; render(); } }
+function addTask() { const t = S.drafts.t.trim(); if (t) { S.tasks.push(t); const td = ['today', 'doing', 'paper', 'desk'].includes(STEPS[S.i]);
+  send({ project: 'small-tasks', patch: { todo: { add: Object.assign({ t, done: false, src: 'anne' }, td ? { planned: D.today, due: D.today } : {}) } } }); S.saved = 'Added.'; if (td) S.order.push('task|' + (S.tasks.length - 1)); S.drafts.t = ''; render(); const f = document.getElementById('nt'); if (f) f.focus(); } }
+function addMine(pid) { const d = 'w|' + pid, t = (S.drafts[d] || '').trim(); if (!t) return; (S.mine[pid] = S.mine[pid] || []).push({ t, stage: 'make' }); S.order.push(pid + '|mine|' + (S.mine[pid].length - 1)); S.drafts[d] = ''; render(); const f = document.getElementById('w-' + pid); if (f) f.focus(); }
+function keepDrafts() { addTask(); Object.keys(S.drafts).filter(k => k.startsWith('w|')).forEach(k => addMine(k.slice(2))); } // typed but no Enter: kept, not lost on "next" (29 Oct)
+const paperMoves = nxt => (PAPER.focus || []).flatMap(f => (f.tasks || []).filter(x => x.today === false && !S.order.includes(pkey(f.proj, x.t)) && !S.dayset[f.proj + '|' + x.t]).map(x => ({ pid: f.proj, t: x.t, to: nxt }))); // the paper's "Monday" tasks she didn't tick
+function startDay() { // the check-in becomes today's am row; everything else goes to the day file, which the widget applies
+  if (Object.values(S.r).some(v => !v)) return set({ i: 0, err: 'Tap all four first, then start your day.' });
+  keepDrafts(); Object.keys(S.on || {}).filter(id => S.on[id] && P[id] && !(S.mine[id] || []).some(m => m.t.trim())).forEach(id => { (S.mine[id] = S.mine[id] || []).push({ t: 'Work on ' + P[id].name, stage: 'make' }); S.order.push(id + '|mine|' + (S.mine[id].length - 1)); }); // picked, no steps: "work on <name>" (27 Nov plan)
+  const l = todayList(), nxt = nextWorkday(D.today), plan = []; // no times: she plans them in her Google Calendar (2 Nov); her tasks still go on today's list
+  if (!S.mission && l[0]) S.mission = l[0].t; // today's win: her first task, in full (the card ticks it off by this text)
+  S.moves = paperMoves(nxt);
+  const win = (D.free || [])[0], agents = Object.keys(S.agentToday).filter(k => S.agentToday[k]);
+  send(Object.assign({ slot: 'am', mission: S.mission.trim(), pet: S.r.energy <= 2 ? 'nap:low fuel day. we pace it' : 'cheer:day set. let\'s go!' }, S.r,
+    win ? { window_start: win[0], window_end: win[1] } : {}, D.free ? { meetings: (D.meetings || []).length } : {}));
+  const left = {}; weekProjects().forEach(p => { const t = Object.keys(S.left[p.id] || {}).filter(t => S.left[p.id][t]); if (t.length) left[p.id] = t; });
+  const bosunPicks = {}; Object.keys(left).forEach(id => { const t = left[id].filter(t => !(S.leftMine[id] || {})[t]); if (t.length) bosunPicks[id] = t; }) // her pre-ticks left alone: saved as Bosun's, never hers (2 Nov)
+  send({ dayplan: {
+    monday: D.monday, mission: S.mission.trim(), plan, agents, left, bosunPicks,
+    done: Object.fromEntries(Object.keys(S.doneT).map(id => [id, Object.keys(S.doneT[id]).filter(t => S.doneT[id][t])])),
+    week: D.isMonday ? S.choice : {}, newProjects: S.newProjects, tasks: S.tasks.filter(Boolean),
+    wait: Object.keys(S.waitAns).filter(id => S.waitAns[id] === 'chase' || (S.waitAns[id] === 'yes' && S.waitNote[id])).map(id => S.waitAns[id] === 'chase' ? { id } : { id, note: S.waitNote[id] }),
+    asks: D.asks.filter(a => S.askOn[a.id] || S.askOn[a.t] || S.order.includes('ask|' + a.id)).map(a => ({ id: a.id, routine: a.routine, project: a.project, t: a.t })),
+    today: todayList().map(c => { const [k0, k1] = c.key.split('|'), ask = k0 === 'ask' && D.asks.find(a => a.id === k1), fr = k0 === 'front' && S.front.find(x => x.id === k1);
+      const pid = ask ? ask.project : fr ? fr.proj : k0 === 'paper' ? k1 : k0; // the same project the asks and the paper save to, so it's one to-do, not two
+      return { pid: P[pid] || pid === 'small-tasks' || k0 === 'paper' ? pid : '', /* a paper task keeps its own project, also one Bosun runs: one to-do, not a Small tasks copy (30 Oct) */ t: c.t, stage: c.mine ? c.stage : '', src: c.cal ? 'cal-' + D.today + '-' + c.cal.s : fr ? fr.id : '', bosun: (S.preOrder || []).includes(c.key) && !(S.todayMine || {})[c.key] }; }), // bosun: Bosun's pre-tick she never touched, never her task (2 Nov) // planned = today on each; the widget's midday card and evening close read it
+    moves: (S.moves || []).filter(m => m.pid && m.t), // tasks that don't fit: planned for the next working day (save_briefing.py)
+    ideas: (D.paper ? D.paper.ideas : []).flatMap(g => g.picks.filter(x => S.ideas[x.id]).map(x => ({ id: x.id, t: x.t, goal: g.goal, co: g.co || '' }))), // to Bosun to draft, never her task
+    front: D.isMonday ? [] : S.front.map(x => ({ id: x.id, routine: x.routine, t: x.t, task: x.task || '', co: x.co, bosun_to: x.orig.to, bosun_proj: x.orig.proj || '', to: x.to, proj: x.proj || '', act: x.act, ignored: x.ign, yes: !!x.saidYes }))
+  } });
+  agents.forEach(id => send({ job: id }));
+  send({ briefing: 'close' });
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-fbsend]')) return fbSend(); const b = e.target.closest('[data-f]'); if (b && !b.disabled) fns[+b.dataset.f](); }); // closest() hits the button before its row
+document.addEventListener('input', e => { if (e.target.dataset.ed && S.edit) S.edit[e.target.dataset.ed] = e.target.value; if (e.target.dataset.fb !== undefined) fbDraft(e.target.dataset.fb, e.target.value); if (e.target.dataset.wait) S.waitNote[e.target.dataset.wait] = e.target.value; if (e.target.dataset.d) S.drafts[e.target.dataset.d] = e.target.value; if (e.target.dataset.k) S[e.target.dataset.k] = e.target.value; if (e.target.dataset.cal) S.calT[e.target.dataset.cal] = e.target.value; if (e.target.dataset.ms) { const [pid, k] = e.target.dataset.ms.split('|'); S.mine[pid][+k].t = e.target.value; drawHill(); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter') return;
+  if (e.target.dataset.fb !== undefined) return fbSend(); if (e.target.id === 'np') addProject(); if (e.target.id === 'nt') addTask(); if ((e.target.dataset.d || '').startsWith('w|')) addMine(e.target.dataset.d.slice(2)); });
+render();
+</script>
+</body>
+</html>

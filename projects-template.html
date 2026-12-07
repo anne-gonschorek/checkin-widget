@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your projects</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* The projects page (the ridge), picked by Anne on 23 Nov from mockups-projects-calm.html. Built by make_projects.py. */
+:root{--fg:#f1efe8;--soft:#d6d3cb;--mute:#a9a79f;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.24);--amber:#ffb02e;--lilac:#c4b5ff;--green:#7fd68a;--sans:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+html,body{margin:0;height:100%;background:transparent;color:var(--fg);font-family:var(--sans);font-size:16px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.card{height:100vh;border-radius:18px;background:linear-gradient(180deg,#1b2330 0%,#0f1115 45%);border:1px solid var(--line);padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+.lbl{font-family:var(--mono);font-size:12.5px;color:var(--lilac)}
+.x{background:none;border:0;color:var(--mute);font-size:18px;width:30px;height:30px;border-radius:8px}.x:hover{background:rgba(255,255,255,.08)}
+h3{font-size:20px;line-height:1.25;margin:0}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer}
+.axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--mute);margin-top:-4px;flex-wrap:wrap;gap:4px 16px}
+.tip{font-size:16px;color:var(--soft);min-height:22px}
+.row{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:2px 10px;padding:9px 6px;border-radius:10px;align-items:start}
+.row:hover,.row:focus-visible{background:rgba(255,255,255,.05)}
+.num{width:20px;height:20px;border-radius:5px;background:var(--amber);color:#111;font-family:var(--mono);font-size:12px;font-weight:600;display:grid;place-items:center;margin-top:1px}
+.dot{width:10px;height:10px;border-radius:2px;margin:6px 0 0 5px}
+.nm{font-size:16px;font-weight:500}
+.co{font-family:var(--mono);font-size:12px;margin-left:6px}
+.ln{grid-column:2;font-size:16px;line-height:1.45;color:var(--soft)}
+.row.q .nm,.row.q .ln{color:var(--mute)}
+.rest{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--line);padding-top:10px}
+.fold{all:unset;cursor:pointer;font-family:var(--mono);font-size:12.5px;color:var(--soft);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.fold:hover,.fold.on{color:var(--fg)}
+.sub{font-size:16px;color:var(--mute);line-height:1.45}
+.go{height:38px;padding:0 16px;border-radius:19px;border:0;background:var(--amber);color:#111;font-family:var(--mono);font-size:13px;font-weight:600;align-self:flex-start}
+.tl{all:unset;cursor:pointer;font-family:var(--mono);font-size:12.5px;color:var(--soft);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.tl:hover{color:var(--fg)}
+.stm{display:flex;flex-wrap:wrap;gap:6px}
+.stm button{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line2);background:none;font-family:var(--mono);font-size:12.5px;color:var(--soft)}
+.stm button.on{border-color:var(--fg);color:var(--fg);background:rgba(255,255,255,.08)}
+.reply{font-size:16px;line-height:1.4;color:var(--green)}
+.warn{font-size:16px;color:var(--mute)}
+.rn{font-family:var(--mono);font-size:12px;color:var(--amber);margin-left:6px}
+.pick{all:unset;cursor:pointer;font-family:var(--mono);font-size:12.5px;color:#111;background:var(--amber);border-radius:12px;padding:3px 10px;justify-self:start;margin-top:4px;grid-column:2;white-space:nowrap}
+.pc{display:flex;flex-direction:column;gap:12px}
+.meta{font-family:var(--mono);font-size:12.5px;color:var(--mute)}
+.nextl{font-size:17px;line-height:1.45}
+.stand{border-top:1px solid var(--line);padding-top:10px}
+.sl{font-family:var(--mono);font-size:12.5px;color:var(--mute)}
+textarea,input.t{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line2);border-radius:10px;color:var(--fg);font:16px/1.4 var(--sans);padding:8px 10px}
+textarea{min-height:64px;resize:vertical}
+textarea::placeholder,input.t::placeholder{color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+</style>
+</head>
+<body>
+<div class="card" id="card"></div>
+<script>
+const D = /*DATA*/null
+const CO = { ...D.areas, Other: '#a9a79f' }
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+// To the widget (widget.swift): project patches go to projects.json, her own words to mine.json. Outside the widget (a walk in a browser) they're kept in window.sent.
+const send = m => window.webkit?.messageHandlers?.checkin ? window.webkit.messageHandlers.checkin.postMessage(m) : (window.sent = window.sent || []).push(m)
+const P = D.projects, byId = id => P.find(p => p.id === id)
+const going = () => P.filter(p => p.st === 'tracked'), few = () => going().filter(p => p.few)
+const phase = p => p.st === 'done' ? 'at the camp' : p.st === 'proposed' ? 'suggested by an agent' : p.st !== 'tracked' ? p.st : !p.placed ? 'on the hill where the agents guessed' : p.place < .5 ? 'working it out' : 'doing it'
+const coName = c => c === 'Other' ? 'no company yet' : c
+// the same words make_projects.py flags (must-never 2), checked again when she renames or rewrites a line
+const SYS = /\b(loop|phase \d|step \d|card|agent \d|v\d)\b|\.(?:md|js)\b|https?:\/\/|localhost/i
+const recheck = p => { const m = (p.n + ' ' + (p.line || '')).match(SYS); p.why = m ? m[0] : p.line ? '' : 'no line' }
+const offers = P.filter(p => p.st === 'tracked' && !p.few && p.days != null).sort((a, b) => a.days - b.days).slice(0, 3).map(p => p.id) // offered once, until she has her few
+const unpicked = new Set() // taken off this week's few during this visit: not offered again
+let open = null, fold = null, renaming = false, editLine = false, moreOpen = false, noteOpen = false, offering = true
+const replies = { tracked: 'Going. It stays on the hill.', paused: 'Paused. The agents leave it alone until you pick it up again.', stopped: 'Stopped. Nothing more happens on it.', done: 'Done. Its flag walks down to the camp.' }
+// where the agents' words are: in the name (rename it), in the step (put it in hers), or there's no step at all (the empty line already says so)
+const whyKind = p => SYS.test(p.n) ? 'name' : p.line && SYS.test(p.line) ? 'line' : ''
+const why = p => ({ name: 'This name is in the agents\u2019 words. Rename it.', line: 'This step is in the agents\u2019 words. Put it in yours.' })[whyKind(p)] || ''
+
+// ---- the hill, drawn like the close-the-day scene ----
+const W = 584, H = 200, BASE = 178, L = 48, R = 520, PEAK = 112
+const hy = t => BASE - PEAK * Math.sin(Math.PI * Math.min(1, Math.max(0, t))), hx = t => L + t * (R - L)
+const px = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h) }
+const rows = (g, r, x, y, s, map) => r.forEach((row, j) => [...row].forEach((ch, i) => { const c = map[ch]; if (c) px(g, x + i * s, y + j * s, s, s, c) }))
+function flag(g, x, y, c, quiet, wave) {
+  const top = y - 34; px(g, x, top, 2, 34, '#c9c4b8'); g.globalAlpha = quiet ? .75 : 1
+  rows(g, quiet ? ['XXX.', 'XXXX', 'XX..'] : wave ? ['XXXXX.', 'XXXXXX', 'XXXXX.', 'XX....'] : ['XXXX..', 'XXXXXX', 'XXXXX.', 'XXX...'], x + 2, quiet ? top + 14 : top, 3, { X: c })
+  g.globalAlpha = 1; return { x: x - 4, y: top - 4, w: 26, h: 42 }
+}
+function badge(g, x, y, n) { px(g, x - 2, y - 2, 22, 22, '#111'); px(g, x, y, 18, 18, '#ffb02e'); g.fillStyle = '#111'; g.font = '700 15px "JetBrains Mono",monospace'; g.textAlign = 'center'; g.fillText(n, x + 9, y + 14) }
+function dust(g, x, y) { g.fillStyle = '#0b0b0b'; g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(x, y - 6, 6, 0, 7); g.fill(); g.stroke(); px(g, x - 3, y - 9, 2, 2, '#fff'); px(g, x + 1, y - 9, 2, 2, '#fff') }
+function clawd(g, x, y) { const T = '..OOOOOOOOOOOO..', e = '..OOKOOOOOOKOO..'; rows(g, [T, T, e, e, 'OOOOOOOOOOOOOOOO', 'OOOOOOOOOOOOOOOO', T, T, '...O.O....O.O...', '...O.O....O.O...'], x, y - 25, 2.5, { O: '#d97857', K: '#291f1a' }) }
+const campX = i => 522 - i * 22, campY = x => x > R ? BASE : hy((x - L) / (R - L)) // flags stand on the line, never inside the hill
+let hits = [], walk = null // walk: a done flag on its way down to the camp
+function hill(now) {
+  const cv = document.getElementById('hill'); if (!cv) return
+  const g = cv.getContext('2d'); g.clearRect(0, 0, W, H); hits = []
+  ;[[60, 20], [150, 40], [300, 12], [420, 30], [500, 18]].forEach(([x, y]) => px(g, x, y, 2, 2, '#ffd14d'))
+  rows(g, ['.BBB.', 'BBBB.', 'BBB..', 'BBBB.', '.BBB.'], 548, 10, 3, { B: '#f0e6c7' })
+  g.beginPath(); g.moveTo(0, BASE); for (let x = L; x <= R; x += 2) g.lineTo(x, hy((x - L) / (R - L))); g.lineTo(W, BASE)
+  g.strokeStyle = '#c4b5ff'; g.lineWidth = 2; g.stroke(); g.lineTo(W, H); g.lineTo(0, H); g.fillStyle = 'rgba(196,181,255,.12)'; g.fill()
+  rows(g, ['....R....', '...RRR...', '..RRBRR..', '.RRBBBRR.', 'RRRBKBRRR'], 536, BASE - 15, 3, { R: '#d63833', B: '#f0e6c7', K: '#291f1a' })
+  const camp = P.filter(p => p.st === 'done' && p.atCamp) // done this visit: up to three stand on the slope beside the camp, then a count
+  camp.slice(-3).forEach((p, i) => { const x = campX(i); flag(g, x, campY(x), CO[p.co], false, false); if (i === 0) dust(g, x - 6, campY(x)) })
+  if (camp.length > 3) { g.fillStyle = '#f0e6c7'; g.font = '600 12px "JetBrains Mono",monospace'; g.textAlign = 'left'; g.fillText('+' + (camp.length - 3), 565, BASE - 2) }
+  const f = few()
+  going().slice().sort((a, b) => a.few - b.few).forEach(p => {
+    const x = hx(p.place), y = hy(p.place), k = f.indexOf(p)
+    hits.push({ ...flag(g, x, y, CO[p.co], p.quiet, k >= 0), id: p.id })
+    if (k >= 0) { const by = Math.max(2, y - 72); px(g, x, by + 18, 2, y - 34 - by - 18, '#ffb02e'); badge(g, x - 8, by, k + 1); hits.push({ x: x - 10, y: by - 2, w: 22, h: y - 34 - by + 2, id: p.id }) } // the number sits on its own pole above its flag, never off the top
+    if (p.id === open) rows(g, ['.X.', 'XXX'], x - 2, y + 4, 3, { X: '#ffb02e' })
+  })
+  if (walk) { // the flag walks along the hill to the camp, then stays there
+    const t = Math.min(1, (now - walk.t0) / 1400), from = walk.p.place, slot = Math.min(2, P.filter(p => p.st === 'done' && p.atCamp).length), to = (campX(slot) - L) / (R - L), at = from + (to - from) * t
+    flag(g, at > 1 ? campX(slot) : hx(at), at > 1 ? BASE : hy(at), CO[walk.p.co], false, true)
+    if (t < 1) requestAnimationFrame(hill); else { walk.p.atCamp = true; walk = null; hill(now) }
+  }
+  clawd(g, 4, BASE + 1)
+}
+function hitAt(e) { const cv = e.currentTarget, r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height; return hits.slice().reverse().find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) }
+
+// ---- the page ----
+const lineOf = p => p.line ? esc(p.line) : '<span class="sub">No next step in your words yet.</span>'
+const rowHtml = (p, n) => `<button class="row ${p.quiet ? 'q' : ''}" data-open="${esc(p.id)}">${n ? `<span class="num">${n}</span>` : `<span class="dot" style="background:${CO[p.co]}"></span>`}<span class="nm">${esc(p.n)}<span class="co" style="color:${CO[p.co]}">${esc(coName(p.co))}</span>${whyKind(p) ? `<span class="rn" title="${esc(why(p))}">${whyKind(p) === 'name' ? 'rename?' : 'your words?'}</span>` : ''}</span><span class="ln">${lineOf(p)}</span></button>`
+function list() {
+  const f = few(), g = going(), shown = offering && f.length < 3 ? offers.filter(id => !unpicked.has(id)) : [], rest = g.filter(p => !p.few && !shown.includes(p.id)), quiet = g.filter(p => p.quiet).length
+  const parked = P.filter(p => p.st === 'paused' || p.st === 'stopped'), sugg = P.filter(p => p.st === 'proposed')
+  const offered = offering && f.length < 3 ? offers.map(byId).filter(p => p.st === 'tracked' && !p.few && !unpicked.has(p.id)) : []
+  let h = f.length ? `<h3>${f.length} for this week</h3>` + f.map((p, i) => rowHtml(p, i + 1)).join('') : '<h3>Pick this week\u2019s few</h3>'
+  if (offered.length) h += `<p class="sub" style="margin:0">${f.length ? 'Still moving lately:' : 'These moved most recently. Pick the ones you\u2019ll push this week, or open any project below.'}</p>` +
+    offered.map(p => rowHtml(p).replace('</button>', '') + `<span class="pick" data-pick="${esc(p.id)}">pick for this week</span></button>`).join('') +
+    (f.length ? '<button class="tl" data-endpick style="align-self:flex-start">that\u2019s my few</button>' : '')
+  else if (!f.length) h += '<p class="sub" style="margin:0">Open a project and mark it one of this week\u2019s few.</p>'
+  h += `<div class="rest"><button class="fold ${fold === 'rest' ? 'on' : ''}" data-fold="rest">${rest.length} ${f.length ? 'more ' : ''}going${quiet ? `, ${quiet} gone quiet` : ''}</button>${parked.length ? `<button class="fold ${fold === 'parked' ? 'on' : ''}" data-fold="parked">${parked.length} paused or stopped</button>` : ''}${sugg.length ? `<button class="fold ${fold === 'sugg' ? 'on' : ''}" data-fold="sugg">${sugg.length} suggested by agents</button>` : ''}</div>`
+  if (fold === 'rest') h += rest.map(p => rowHtml(p)).join('')
+  if (fold === 'parked') h += parked.map(p => rowHtml(p)).join('')
+  if (fold === 'sugg') h += '<p class="sub" style="margin:0">Agents found these. None is yours until you open it and take it on.</p>' + sugg.map(p => rowHtml(p)).join('')
+  return h
+}
+function cardHtml(p) {
+  const mine = p.st === 'tracked', proposed = p.st === 'proposed'
+  return `<div class="pc">
+    <button class="tl" data-back style="align-self:flex-start">← all projects</button>
+    <span class="meta">${esc(coName(p.co))} \u00b7 ${phase(p)}${p.days != null ? ` · last moved ${p.days === 0 ? 'today' : p.days + ' days ago'}` : ''}</span>
+    ${renaming ? `<input class="t" id="nameEdit" value="${esc(p.n)}" maxlength="60" aria-label="the name you use for this project"><span class="sub" id="nameHint">Saved when you press Enter or click away. Escape cancels.</span>` : `<h3>${esc(p.n)}</h3>`}
+    ${editLine ? `<textarea id="lineEdit" maxlength="200" aria-label="where it is, in your words">${esc(p.line)}</textarea><span class="sub">Your words for where it is. Agents won’t overwrite them. Saved when you click away.</span><span class="reply" id="lineReply"></span>` : p.line ? `<span class="nextl">${esc(p.line)}</span>` : ''}
+    ${proposed
+      ? `<div class="stm" data-take><button data-v="tracked">take it on</button><button data-v="skipped">skip</button></div>`
+      : `<div class="stm" data-st>${[['tracked', 'going'], ['paused', 'paused'], ['stopped', 'stopped'], ['done', 'done']].map(([v, t]) => `<button class="${p.st === v ? 'on' : ''}" data-v="${v}">${t}</button>`).join('')}</div>`}
+    ${p.reply ? `<span class="reply">${esc(p.reply)}</span>` : ''}
+    <span class="warn" id="warn">${why(p)}</span>
+    ${mine ? `<button class="tl" data-few style="align-self:flex-start;color:var(--amber);text-decoration:none;border:1px solid ${p.few ? 'var(--amber)' : 'rgba(255,176,46,.45)'};border-radius:14px;padding:4px 10px;background:${p.few ? 'rgba(255,176,46,.1)' : 'none'}">${p.few ? '\u2605 one of this week\u2019s few (tap to take it off)' : '\u2606 make it one of this week\u2019s few'}</button>` : ''}
+    <div class="links">${p.link ? '<button class="go" data-link>open its chat \u2197</button>' : ''}<button class="tl" data-rename>rename</button><button class="tl" data-line>${p.herLine ? 'change your words' : 'put it in your words'}</button></div>
+    <div class="links">${mine ? `<button class="tl" data-more>${moreOpen ? 'hide where it is on the hill' : 'move it on the hill'}</button>` : ''}${noteOpen || p.note ? '' : '<button class="tl" data-note>+ a note for the agents</button>'}</div>
+    ${mine && moreOpen ? `<div class="stm" data-place>${[[.1, 'just started'], [.3, 'working it out'], [.5, 'at the top'], [.7, 'doing it'], [.9, 'nearly done']].map(([v, t]) => `<button class="${p.placed && Math.abs(p.place - v) < .1 ? 'on' : ''}" data-v="${v}">${t}</button>`).join('')}</div>` : ''}
+    ${noteOpen || p.note ? `<span class="sl">a note for the agents on this project</span><textarea id="note" maxlength="1000" placeholder="Anything they should know, change or stop doing. They read it before their next step.">${esc(p.note)}</textarea><span class="reply" id="noteReply"></span>` : ''}
+  </div>`
+}
+function render() {
+  const p = open && byId(open), other = P.some(q => q.co === 'Other')
+  document.getElementById('card').innerHTML = `<div class="top"><span class="lbl">your projects · week of ${new Date(D.monday + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span><button class="x" data-close aria-label="close">×</button></div>
+    <canvas id="hill" width="584" height="200" aria-label="a hill with a flag for each project that's going"></canvas>
+    <div class="axis"><span>working it out</span><span>doing it</span><span>done</span></div>
+    <div class="axis" style="justify-content:flex-start">${Object.entries(D.areas).map(([n, c]) => `<span style="color:${c}">■ ${esc(n)}</span>`).join('')}${other ? '<span style="color:#a9a79f">■ no company yet</span>' : ''}</div>
+    <div class="tip" id="tip">Point at or tap a flag to see its name.</div>
+    ${p ? cardHtml(p) : list()}`
+  hill(performance.now())
+  const cv = document.getElementById('hill')
+  cv.onmousemove = e => { const h = hitAt(e), q = h && byId(h.id); document.getElementById('tip').textContent = q ? `${q.n} \u00b7 ${coName(q.co)} \u00b7 ${phase(q)}` : 'Point at or tap a flag to see its name.' }
+  cv.onclick = e => { const h = hitAt(e); if (h) openCard(h.id) }
+  const ne = document.getElementById('nameEdit'); if (ne) { ne.focus(); ne.select() }
+  const le = document.getElementById('lineEdit'); if (le) { le.focus(); le.setSelectionRange(le.value.length, le.value.length) }
+}
+function openCard(id) { open = id; renaming = editLine = moreOpen = noteOpen = false; render() }
+function saveName(p, v) { v = v.trim(); if (v && v !== p.n) { p.n = v; recheck(p); send({ project: p.id, patch: { name: v } }) } }
+const showWarn = p => { const w = document.getElementById('warn'); if (w) w.textContent = why(p) }
+document.addEventListener('click', e => {
+  const t = e.target, p = open && byId(open)
+  if (t.closest('[data-close]')) return send({ briefing: 'close' })
+  if (t.closest('[data-endpick]')) { offering = false; return render() }
+  const pk = t.closest('[data-pick]'); if (pk) { const q = byId(pk.dataset.pick); q.few = true; send({ project: q.id, patch: { active_week: D.monday } }); return render() }
+  const o = t.closest('[data-open]'); if (o) return openCard(o.dataset.open)
+  if (t.closest('[data-back]')) { open = null; return render() }
+  const f = t.closest('[data-fold]'); if (f) { fold = fold === f.dataset.fold ? null : f.dataset.fold; return render() }
+  if (!p) return
+  if (t.closest('[data-link]')) return send({ open: p.link })
+  if (t.closest('[data-rename]')) { renaming = true; return render() }
+  if (t.closest('[data-line]')) { editLine = true; return render() }
+  if (t.closest('[data-more]')) { moreOpen = !moreOpen; return render() }
+  if (t.closest('[data-note]')) { noteOpen = true; render(); return document.getElementById('note').focus() }
+  const tk = t.closest('[data-take] button'); if (tk) { p.st = tk.dataset.v; p.reply = p.st === 'tracked' ? 'Taken on. It’s on your hill now.' : 'Skipped. It’s off your list.'; send({ project: p.id, patch: { status: p.st } }); return render() }
+  const s = t.closest('[data-st] button'); if (s && s.dataset.v !== p.st) { const was = p.st; p.st = s.dataset.v; p.days = null; p.reply = replies[p.st]; if (p.st !== 'tracked') p.few = false; send({ project: p.id, patch: { status: p.st } }); if (p.st === 'done') { if (was === 'tracked') walk = { p, t0: performance.now() }; else { p.atCamp = true; p.reply = 'Done. Its flag is at the camp.' } /* from paused or stopped: straight to the camp */ } return render() }
+  const w = t.closest('[data-few]'); if (w) { p.few = !p.few; if (!p.few) unpicked.add(p.id); send({ project: p.id, patch: { active_week: p.few ? D.monday : '' } }); return render() }
+  const pl = t.closest('[data-place] button'); if (pl) { p.place = +pl.dataset.v; p.placed = true; p.days = null; send({ mine: { id: p.id, field: 'place', value: p.place } }); return render() }
+})
+document.addEventListener('keydown', e => {
+  const p = open && byId(open); if (!p || e.target.id !== 'nameEdit') return
+  if (e.key === 'Escape') { renaming = false; render() }
+  if (e.key === 'Enter') { saveName(p, e.target.value); renaming = false; render() }
+})
+// Saving on click-away writes one line under the box and never redraws the page, so the click that moved focus still lands where she aimed.
+document.addEventListener('focusout', e => {
+  const p = open && byId(open); if (!p) return
+  if (e.target.id === 'nameEdit' && renaming) { saveName(p, e.target.value); renaming = false; const h = document.createElement('h3'); h.textContent = p.n; e.target.replaceWith(h); const hint = document.getElementById('nameHint'); if (hint) { hint.textContent = 'Saved.'; hint.className = 'reply' }; showWarn(p) }
+  if (e.target.id === 'note' && e.target.value.trim() !== (p.note || '')) { p.note = e.target.value.trim(); send({ mine: { id: p.id, field: 'note', value: p.note } }); document.getElementById('noteReply').textContent = p.note ? 'Saved. The agents read it before their next step on this project.' : 'Note cleared.' }
+  if (e.target.id === 'lineEdit') { const v = e.target.value.trim(); if (v !== p.line) { p.line = v; p.herLine = !!v; recheck(p); showWarn(p); send({ mine: { id: p.id, field: 'line', value: v } }); document.getElementById('lineReply').textContent = v ? 'Saved in your words.' : 'Cleared; the agents’ next step shows again.' } }
+})
+render()
+</script>
+</body>
+</html>

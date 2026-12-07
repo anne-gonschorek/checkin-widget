@@ -1,0 +1,1274 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden;font-family:'JetBrains Mono',ui-monospace,monospace;-webkit-user-select:none;cursor:default}
+.w{position:relative;width:340px;height:500px;border-radius:18px;overflow:hidden;background:#1c2421 center/cover;color:#f1efe8}
+.w::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.3) 30%,rgba(0,0,0,.35) 45%,rgba(5,7,10,.92) 72%)}
+.in{position:absolute;inset:0;padding:18px 20px;display:flex;flex-direction:column}
+.br{position:absolute;width:14px;height:14px;border-color:rgba(255,255,255,.7);border-style:solid}
+.tl{top:10px;left:10px;border-width:2px 0 0 2px}.tr{top:10px;right:10px;border-width:2px 2px 0 0}
+.bl{bottom:10px;left:10px;border-width:0 0 2px 2px}.brr{bottom:10px;right:10px;border-width:0 2px 2px 0}
+.top{text-shadow:0 1px 6px rgba(0,0,0,.9);font-weight:600;display:flex;gap:8px;justify-content:space-between;font-size:10px;opacity:.85}
+.top.sm{font-size:9px;opacity:.75;margin-bottom:4px;white-space:nowrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--a);margin-right:6px;box-shadow:0 0 8px var(--a)}
+.clock{font-family:'Space Grotesk';font-weight:700;font-size:64px;line-height:.9;margin:12px 0 0;letter-spacing:-2px;text-shadow:0 2px 20px rgba(0,0,0,.35)}
+.greet{text-shadow:0 1px 8px rgba(0,0,0,.8);font-family:'Space Grotesk';font-size:17px;margin:8px 0 0}
+.face{color:var(--a);background:rgba(0,0,0,.7);padding:1px 8px;border-radius:6px;margin-left:4px}
+.sp{flex:1}
+svg{width:100%;height:50px;display:block}
+.rl{display:flex;justify-content:space-between;font-size:9px;opacity:.6;margin:4px 0 8px}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin:9px 0}
+.seg{display:flex;gap:3px}.s{width:16px;height:9px;border-radius:2px;background:rgba(255,255,255,.18);transform:skewX(-20deg);cursor:pointer}.s.on{background:var(--a)}
+.ask{display:flex;gap:6px;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:7px 9px;font-size:11px;margin-top:10px;color:rgba(255,255,255,.75)}
+.ask b{color:var(--a);font-weight:600}
+input{all:unset;flex:1;color:#f1efe8;-webkit-user-select:text;cursor:text}
+input::placeholder{color:rgba(255,255,255,.5)}
+.err{color:var(--a);font-size:10px;min-height:13px;margin-top:4px}
+.go{align-self:flex-start;background:var(--a);color:#111;font-weight:600;font-size:11px;padding:6px 12px;border-radius:6px;cursor:pointer}
+.bars{filter:drop-shadow(0 1px 3px rgba(0,0,0,.9));font-size:15px;letter-spacing:.5px;line-height:1.15}
+.ins{font-size:11px;margin-top:6px;line-height:1.4}
+.chips{display:flex;gap:4px}.chip{border:1px solid rgba(255,255,255,.3);border-radius:5px;padding:2px 7px;font-size:10px;cursor:pointer}.chip.on{background:var(--a);color:#111;border-color:var(--a)}
+.tip{font-size:11px;margin-top:8px;line-height:1.45;text-shadow:0 1px 6px rgba(0,0,0,.95)}
+.w.pm::before{background:linear-gradient(180deg,rgba(40,20,70,.65) 0%,rgba(90,40,70,.3) 30%,rgba(0,0,0,.35) 45%,rgba(5,7,10,.92) 72%)}
+.sp{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:0;overflow:hidden;padding:10px 0}
+.qt{font-family:'Space Grotesk';font-size:12px;line-height:1.4;text-shadow:0 1px 8px rgba(0,0,0,.95);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.qa{font-family:'JetBrains Mono';font-size:9px;opacity:.75;margin-left:6px;white-space:nowrap}
+#crate{flex:none;cursor:pointer;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}#crate.fresh{animation:fall 1.6s ease-out,sway 3s ease-in-out 1.6s infinite}
+@keyframes fall{from{transform:translateY(-110px)}to{transform:none}}@keyframes sway{50%{transform:rotate(4deg)}}
+#pop{position:absolute;left:18px;right:18px;top:126px;max-height:296px;overflow-y:auto;z-index:5;background:rgba(10,12,16,.97);border:1px solid var(--a);border-radius:12px;padding:14px 16px;display:none;font-size:12px;line-height:1.45}
+#pop.on{display:block}#pop{max-height:290px;overflow-y:auto;box-sizing:border-box}#pop .chip{display:inline-block;margin:0 4px 4px 0}#pop .td b{color:var(--a);font-weight:600}.ph{font-size:9px;color:var(--a);margin-bottom:8px}
+.pt{font-family:'Space Grotesk';font-size:15px;line-height:1.35;margin-bottom:12px}
+#side{position:absolute;left:352px;top:0;width:330px;height:500px;box-sizing:border-box;overflow-y:auto;border-radius:18px;background:rgba(12,14,18,.96);border:1px solid var(--a);padding:16px 18px;display:none;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.45;color:#f1efe8}
+#side .lb{font-size:10px;letter-spacing:.5px;color:var(--a);margin:12px 0 4px}
+.pbx{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,176,46,.5);border-radius:10px;padding:8px 10px;background:rgba(255,176,46,.06);font-size:11px;margin-bottom:10px}
+.pcard{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.04);margin:6px 0}
+.pchip{display:inline-block;font-size:10px;color:#d6d3cb;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:1px 7px;margin-bottom:6px}
+.ptx{display:block;font-family:'Space Grotesk';font-size:15px;line-height:1.3}.pcard .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}.pcard .sw+.ptx{display:inline}
+.pbtns{display:flex;flex-direction:column;gap:6px}.pbtns.row{flex-direction:row}.pbtns.row .pb{flex:1}
+.pb:disabled{opacity:.4;cursor:default}.pb{height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.25);background:none;color:#f1efe8;font:12px 'JetBrains Mono',monospace;cursor:pointer}.pb.main{background:var(--a);border-color:var(--a);color:#111;font-weight:600}
+.nst{margin:3px 0 0;font-size:11px;color:#d6d3cb}.pb.nidea{height:auto;min-height:30px;padding:5px 12px;text-align:left;line-height:1.3}
+.pfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.pfoot .go{margin:0}
+.pback{width:34px;height:34px;border-radius:17px;border:1px solid rgba(255,255,255,.25);background:none;color:#f1efe8;cursor:pointer;flex:none}.pback:disabled{opacity:.35;cursor:default}
+.carry{font-size:11px;color:var(--a);cursor:pointer;margin-top:5px}.idea{font-size:10px;color:#111;background:var(--a);border-radius:6px;padding:0 5px;margin-left:4px}
+.eax{position:relative;height:13px;font-size:10px;color:#d6d3cb;margin-bottom:4px}.eax span{position:absolute;top:0}.eax span:not(:first-child):not(:last-child){transform:translateX(-50%)}
+#scene{display:block;width:100%;image-rendering:pixelated;margin-top:2px}
+#side.on{display:block}#sideX{position:sticky;top:0;float:right;margin:-6px -8px 0 8px;width:24px;height:24px;line-height:22px;text-align:center;border-radius:6px;cursor:pointer;color:#a9a79f;background:rgba(12,14,18,.96);font-size:14px;z-index:2}#sideX:hover{color:#f1efe8;background:rgba(255,255,255,.08)}#side .chip{display:inline-block;margin:0 4px 4px 0}#side .td b{color:var(--a);font-weight:600}
+.pc{height:110px;border-radius:6px;background:center/cover;margin:-2px 0 10px;border:3px solid #f1efe8;position:relative}
+.stamp{position:absolute;right:6px;top:6px;width:30px;height:36px;background:#f1efe8;border:2px dashed #c33;color:#c33;font-size:16px;display:flex;align-items:center;justify-content:center}
+.dusts{position:absolute;left:14px;top:-9px;display:flex;gap:3px;pointer-events:none}
+.dust{width:10px;height:10px;border-radius:50%;background:#0b0b0b;box-shadow:0 0 0 1px rgba(255,255,255,.18);position:relative;animation:hop 2.4s ease-in-out infinite;animation-delay:var(--d)}
+.dust::before,.dust::after{content:"";position:absolute;top:3px;width:3px;height:3px;border-radius:50%;background:#fff}.dust::before{left:2px}.dust::after{right:2px}
+@keyframes hop{0%,80%,100%{transform:none}90%{transform:translateY(-4px)}}
+.summit{position:absolute;right:26px;bottom:96px;z-index:5;image-rendering:pixelated;transform:rotate(-8deg);animation:stamp .35s cubic-bezier(.5,0,.9,.4) both,unstamp .4s ease-in 3.2s forwards}
+@keyframes stamp{from{transform:rotate(-8deg) scale(1.9);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}@keyframes unstamp{to{opacity:0}}
+.w.thud{animation:thud .25s .35s}@keyframes thud{25%{transform:translateY(3px)}50%{transform:translateY(-2px)}75%{transform:translateY(1px)}}
+.dust{position:absolute;right:50px;bottom:96px;z-index:5;width:4px;height:4px;background:#ece2ce;opacity:0;animation:dust .6s ease-out .35s}
+@keyframes dust{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@media (prefers-reduced-motion:reduce){.summit{animation:unstamp .4s ease-in 3.2s forwards}.w.thud,.dust{animation:none}}
+.dusts.leave .dust{animation:board 2.5s ease-in forwards;animation-delay:var(--d)}@keyframes board{to{transform:translateX(380px);opacity:0}}
+.more{font-size:9px;opacity:.7;align-self:center}
+.drawer{position:relative;margin-top:8px;width:340px;box-sizing:border-box;border-radius:14px;background:rgba(12,14,18,.94);border:1px solid rgba(255,255,255,.1);color:#f1efe8;font-family:'JetBrains Mono',ui-monospace,monospace}
+.dh{height:40px;display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap;padding:0 14px;cursor:pointer;font-size:10px;letter-spacing:0;font-weight:600}.dh>span{overflow:hidden;text-overflow:ellipsis}.dh>span+span{flex-shrink:0}
+.dh b{color:var(--a)}.dl{height:288px;overflow-y:auto;padding:0 10px 10px}
+.pd{padding:2px 8px 12px}
+.sec{font-size:9px;opacity:.7;margin:10px 0 4px}#side .sec{font-size:10.5px}#side .td{padding-right:20px}.fbk input{all:unset;flex:1;min-width:0}.fbgo{flex:none;height:22px;padding:0 10px;border-radius:11px;border:0;background:var(--a);color:#111;font:600 10.5px 'JetBrains Mono',monospace;cursor:pointer}.edb{flex:none;cursor:pointer;color:#a9a79f;font-size:12px;width:24px;height:24px;line-height:24px;text-align:center;margin:-5px -6px 0 2px;border-radius:6px}.edb:hover{background:rgba(255,255,255,.08)}.edb:hover{color:var(--a)}.edbox{margin:6px 0 2px}.edbox textarea{width:100%;box-sizing:border-box;background:#0f1115;color:#f1efe8;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:5px 7px;font:11px/1.4 'JetBrains Mono',monospace;resize:vertical}.edl{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:10.5px;color:#d6d3cb}.edl input{background:#0f1115;color:#f1efe8;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:2px 6px;font:inherit;color-scheme:dark}.adp{flex:none;max-width:110px;background:#0f1115;color:#d6d3cb;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:10px 'JetBrains Mono',monospace}.fbn{font-size:10.5px;color:var(--a);margin:4px 0 0 2px;min-height:12px}#side .tg{margin:0 0 9px}#side .tgh{padding:2px 0 0}#side .tgh b{color:var(--a);font-weight:600}.tgw{font-size:11px;line-height:1.4;color:#e6e3da;margin:0 0 3px}.tt{font-weight:600}.tgn{color:var(--a)}.tgp{font-size:10px;color:#d6d3cb;white-space:nowrap}.tgp.hot{color:var(--a)}.tdd{display:block;font-size:10.5px;color:#d6d3cb;margin-top:1px}.lk{color:var(--a);text-decoration:underline;cursor:pointer}
+.prow{padding:6px 8px;border-radius:8px;cursor:pointer;margin-bottom:2px}.prow.sel{background:rgba(255,255,255,.1)}
+.pn{display:flex;justify-content:space-between;gap:8px;font-family:'Space Grotesk';font-size:13px;margin-bottom:4px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.age{font-family:'JetBrains Mono';font-size:10px;opacity:.75;white-space:nowrap}.age.q{color:var(--a);opacity:1}
+.bar{height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}.bar i{display:block;height:100%;background:var(--a)}
+.dt{font-family:'Space Grotesk';font-size:16px;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+.dm{font-size:10px;opacity:.75;margin:2px 0 6px}
+.px{font-size:11px;line-height:1.4;opacity:.9;margin-bottom:6px}
+.td{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer;font-size:11px;line-height:1.35}
+[data-due],[data-tt]{cursor:default}[data-due] .bx,[data-tt] .bx{cursor:pointer;width:15px;height:15px;margin:-1px 0 0}.tochat{flex:none;cursor:pointer;color:var(--a);font-size:14px;padding:0 6px;margin:-3px -6px 0 0;border-radius:6px;line-height:22px}.tochat:hover{background:rgba(255,255,255,.1)}
+.bx{width:11px;height:11px;border:1.5px solid var(--a);border-radius:3px;flex:none;margin-top:1px}.td.tdn .bx{background:var(--a)}.td.tdn span{text-decoration:line-through;opacity:.5}
+.pa{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.mt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+/* Sentence case (Anne: no caps anywhere). Labels are typed lower case; only the first letter goes up. The status dot floats, so it doesn't count as the first letter. */
+.top>span::first-letter,.ph::first-letter,.sec::first-letter,.go::first-letter,#side .lb::first-letter{text-transform:uppercase}.top .dot{float:left;margin-top:2px}.top>span.lc::first-letter{text-transform:none}
+</style></head><body>
+<div class="w" id="w">
+<span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br brr"></span>
+<div class="in" id="in"></div>
+<div id="pop"></div>
+<canvas id="lantern" width="300" height="168" aria-hidden="true" style="position:absolute;right:8px;top:26px;width:150px;height:84px;z-index:4;pointer-events:none;display:none;image-rendering:pixelated"></canvas>
+</div>
+<div class="drawer" id="dr"></div>
+<div id="side"></div>
+<script>
+// Swift calls render(state) on load, every 30 s and after each log; this file only draws and posts check-ins back.
+// Messages for Clawd go out as {nudge} or as the `pet` field of a check-in; tags: nap: cheer: perch: lap:
+const $ = id => document.getElementById(id)
+const FACES = ['( ×_× )', '( •_• )', '( •‿• )', '( •̀ᴗ•́ )و', 'ᕦ( ò_ó )ᕤ']
+const AM = '#ffb02e', PM = '#c4b5ff'
+const DAY0 = 480, DAY1 = 1020 // work hours 08:00 to 17:00: terrain, best window, focus and free stretch
+let D, pick = {}, nudged = {}, shown = '', drawerOpen = null, drawerShown = ''
+const pad = n => String(n).padStart(2, '0')
+const hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60)
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+const send = o => window.webkit?.messageHandlers.checkin.postMessage(o)
+// One nudge per 30 s render: Clawd's inbox holds a single message, so a second would overwrite the first.
+let sentThisRender = false
+// The key goes to Swift too, which remembers it across restarts so a rebuild doesn't repeat today's nudges.
+const once = (key, o) => { if (!nudged[key] && !sentThisRender) { nudged[key] = 1; sentThisRender = true; send({ ...o, key }) } }
+const workEvents = () => D.events.filter(e => e.e > DAY0 && e.s < DAY1)
+
+// Back-to-back meetings (gaps of 5 min or less) merged into stretches.
+function stretches() {
+  const out = []
+  for (const e of [...workEvents()].sort((a, b) => a.s - b.s)) {
+    const last = out[out.length - 1]
+    if (last && e.s <= last.e + 5) last.e = Math.max(last.e, e.e)
+    else out.push({ s: e.s, e: e.e })
+  }
+  return out
+}
+
+// Longest meeting-free gap between `from` and 18:00, if it's at least 30 min.
+function bestWindow(from) {
+  let cur = Math.max(from, DAY0), best = null
+  for (const b of [...stretches(), { s: DAY1, e: DAY1 }]) {
+    const s = cur, e = Math.min(b.s, DAY1)
+    if (e - s >= 30 && (!best || e - s > best.e - best.s)) best = { s, e }
+    cur = Math.max(cur, b.e)
+  }
+  return best
+}
+
+// Round 3 needs history: comparisons only kick in after 10 logged days.
+const WD = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+const half = x => Math.round(x * 2) / 2
+const avg = a => a.reduce((x, y) => x + y, 0) / a.length
+// Your usual meeting hours per day (one value per logged date).
+function usualHours() {
+  const byDay = {}
+  D.rows.forEach(r => { if (r.meeting_hours != null) byDay[r.date] = Math.max(byDay[r.date] || 0, r.meeting_hours) })
+  const v = Object.values(byDay)
+  return v.length >= 10 ? avg(v) : null
+}
+// True when this weekday's morning energy runs at least half a point under your overall morning average.
+function lowWeekday(dow) {
+  const am = D.rows.filter(r => r.slot == 'am')
+  const same = am.filter(r => new Date(r.date + 'T12:00').getDay() == dow)
+  return am.length >= 10 && same.length >= 3 && avg(same.map(r => r.energy)) <= avg(am.map(r => r.energy)) - 0.5
+}
+// One line for the morning check-in, matched to today's meetings and how this weekday tends to go for you.
+function tailored(dow) {
+  const base = usualHours()
+  if (base == null) return ''
+  const h = half(D.events.reduce((t, e) => t + e.e - e.s, 0) / 60), b = half(base), wd = WD[dow], low = lowWeekday(dow)
+  const heavy = h >= base * 1.25 && h - base >= 1, light = h <= base * 0.75 && base - h >= 1
+  if (heavy && low) return `heavy terrain (${h}h) and ${wd}s run low for you. one small mission.`
+  if (heavy) return `heavy terrain: ${h}h vs your usual ${b}h. keep the mission small.`
+  if (light && low) return `light terrain (${h}h), but ${wd}s run low. one solid mission.`
+  if (light) return `light terrain: ${h}h vs your usual ${b}h. good day for a big mission.`
+  if (low) return `${wd}s usually run low for you. go gentle.`
+  return ''
+}
+// Week look-ahead: next week on Friday's card, this week on Monday morning's (cal.py switches on Mondays).
+function lookAhead() {
+  const w = D.nextWeek || []
+  if (w.length != 5) return ''
+  const total = half(avg(w) * 5), peak = w.indexOf(Math.max(...w)), light = w.indexOf(Math.min(...w)), base = usualHours()
+  return `${new Date().getDay() == 1 ? 'this' : 'next'} week: ${total}h of meetings` + (base != null ? ` vs your usual ${half(base * 5)}h` : '') +
+    `. peak ${WD[peak + 1]}, keep ${WD[light + 1]} light.`
+}
+
+function render(d) { D = d; draw(); if ($('side').classList.contains('on') && $('side').dataset.k == 'postbox') showPostbox() } // an open postbox follows projects.json (2 Nov)
+
+function draw() {
+  const now = new Date(), h = now.getHours(), mins = h * 60 + now.getMinutes()
+  const slot = h < 15 ? 'am' : 'pm', today = D.today
+  const row = s => D.rows.find(r => r.date == today && r.slot == s)
+  const am0 = row('am'), am = am0 && D.day && D.day.date == D.today && D.day.mission ? { ...am0, mission: D.day.mission } : am0, pm = row('pm'), done = row(slot) // a rerun's new win reaches the card; the log keeps one morning row
+  guide(mins, today, am, pm, slot)
+  phoneSync(am, pm)
+  lanternCheck(!!pm)
+
+  drawDrawer(slot)
+  // Timer re-renders must not wipe a half-filled form: just tick the clock.
+  const view = slot + (done ? '-done' : '') + (quickForm ? '-quick' : '')
+  checkPostcard()
+  if (view == shown && !done) { $('clock').textContent = hm(mins); drawBand(slot, true); return } // a check-in form: no room for the quote
+  shown = view; pick = {}
+
+  $('w').style.setProperty('--a', slot == 'am' ? AM : PM)
+  const photo = photoFor()
+  $('w').style.backgroundImage = photo ? `url("${photo}")` : ''
+  $('w').classList.toggle('pm', slot == 'pm')
+
+  const first = D.rows[0]?.date
+  const day = first ? Math.round((new Date(today + 'T12:00') - new Date(first + 'T12:00')) / 864e5) + 1 : 1
+  const dow = now.toLocaleDateString('en-GB', { weekday: 'short' }) // a day name keeps its capital
+  const greet = (h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening') + (D.settings?.name ? ', ' + D.settings.name : '') // your name, from settings.json
+  const head = (label, mood, line = greet, extra = '') => `
+    <div class="top"><span><span class="dot"></span>${label}</span><span>${new Date(today + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</span></div>
+    <div class="clock" id="clock">${hm(mins)}</div>
+    <div class="greet">${line} <span class="face" id="face">${FACES[(mood || 3) - 1]}</span></div>
+    ${extra}<div class="sp" id="band" style="flex:1"></div>`
+  const segs = ['energy', 'mood', 'motivation', 'focus'].map(k => `<div class="row"><span>${k}</span><div class="seg" data-k="${k}">${
+    [1, 2, 3, 4, 5].map(v => `<span class="s" data-v="${v}"></span>`).join('')}</div></div>`).join('')
+  const ask = (id, q) => `<div class="ask"><b>&gt;</b><input id="${id}" placeholder="${q}" maxlength="120"></div>`
+  const form = btn => `<div class="err" id="err"></div><div class="go" id="go" data-slot="${slot}">${btn} ↵</div>`
+  const chips = `<div class="px" style="line-height:1.35">${esc(missionTitled(am?.mission).title)}</div><div class="row"><span>how did it go?</span><div class="chips">${
+    ['done', 'partly', 'no'].map(v => `<span class="chip" data-v="${v}">${v}</span>`).join('')}</div></div>`
+
+  let html
+  const tip = (now.getDay() == 1 && lookAhead()) || tailored(now.getDay())
+  if (slot == 'am' && !done && !quickForm) html = head('good morning', 3, greet) + terrain(mins, bestWindow(mins)) +
+    `<div class="sp"></div><div class="go" id="openBrief" style="align-self:stretch;text-align:center;padding:12px">your morning briefing ▸</div><div class="dm" id="quickCheck" style="cursor:pointer;text-align:center;margin-top:8px">or just check in</div>`
+  else if (slot == 'am' && !done) html = head('systems check', 3, greet, tip ? `<div class="tip">↳ ${tip}</div>` : '') + terrain(mins, bestWindow(mins)) + segs + '<canvas id="echo" width="600" height="68" aria-hidden="true" style="width:300px;height:34px;display:block;margin:-4px 0 -2px"></canvas>' +
+    ask('mission', bestWindow(mins) ? 'mission for your focus window?' : 'meeting day: one thing to get done?') + form('launch')
+  else if (slot == 'am') html = head('on mission', am.mood) + terrain(mins, false) +
+    `<div class="ask"><b>&gt;</b><span class="mt" style="max-width:220px">mission: ${esc(missionTitled(am.mission).title) || 'freestyle'}</span><b id="setup" style="margin-left:auto;cursor:pointer;white-space:nowrap">setup ▸</b></div>` + nowNext(mins) + trend(today)
+  else if (!done) html = head('debrief') + (todayTasks().length || closeCards().length ? '<div class="dm" id="closeLine" style="cursor:pointer;color:#f1efe8;background:rgba(15,17,21,.72);border-radius:6px;padding:3px 8px;align-self:flex-start;margin:4px 0 0;font-weight:600"></div>' : '') + (am?.mission ? chips : '') +
+    segs + ask('drained', 'what drained you?') + ask('best', 'best moment?') + form('log it')
+  else {
+    const won = pm.mission_done == 'done'
+    const ahead = now.getDay() == 5 ? lookAhead() : ''
+    html = head(won ? 'mission complete' : 'day logged', pm.mood, won ? 'mission complete' : greet) + ((todayTasks().some(o => !o.x.done) || closeCards().length) && !dayClosed() ? '<div class="dm" id="closeLine" style="cursor:pointer;color:#f1efe8;background:rgba(15,17,21,.72);border-radius:6px;padding:3px 8px;align-self:flex-start;margin:4px 0 0;font-weight:600"></div>' : '') + trend(today) +
+      (ahead ? `<div class="ins">↳ ${ahead}</div>` : '')
+  }
+  $('in').innerHTML = html
+  if ($('echo')) echoTap($('echo'), null, 0, {}) // a fresh form: Clawd sits under the rows, waiting
+  closeLine()
+  drawBand(slot, !done) // the quote shows once you've checked in; the forms are full
+  clockHop(now)
+}
+
+// Clock hop (Clawd's workshop): on the hour, 08:00 to 17:00, Swift gets where each digit sits and sends Clawd hopping along them.
+let hopped = -1
+function clockHop(now) {
+  const h = now.getHours(), n = $('clock')?.firstChild
+  if (now.getMinutes() != 0 || h < 8 || h > 17 || hopped == h || !n) return
+  hopped = h
+  const r = document.createRange(), pts = [], g = document.createElement('canvas').getContext('2d')
+  g.font = getComputedStyle($('clock')).font
+  for (let i = 0; i < n.data.length; i++) {
+    if (n.data[i] == ':') continue
+    r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(), m = g.measureText(n.data[i])
+    pts.push([Math.round(b.left + b.width / 2), Math.round(b.top + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent + 2)]) // the digit's own top edge
+  }
+  send({ clock: pts })
+}
+
+// Summit stamp (Clawd's workshop): a mission marked done gets a stamp thudded onto the card, before Clawd's victory lap.
+const BADGE = ['....RRRRRR....', '..RR......RR..', '.R....CD....R.', '.R....CD....R.', 'R.....CD.....R', 'R.....WW.....R', 'R....WWWW....R',
+  'R...WW..WW...R', 'R..WW....WW..R', '.RWW......WWR.', '.R..........R.', '..RR......RR..', '....RRRRRR....']
+function stamp() {
+  const c = document.createElement('canvas'), px = 4, k = { R: '#d63833', C: '#ffd14d', D: '#54575c', W: '#ffffff' }
+  c.width = c.height = 14 * px; c.className = 'summit'
+  const g = c.getContext('2d')
+  BADGE.forEach((row, j) => [...row].forEach((ch, i) => { if (k[ch]) { g.fillStyle = k[ch]; g.fillRect(i * px, j * px, px, px) } }))
+  $('w').append(c); $('w').classList.add('thud')
+  for (let i = 0; i < 6; i++) { const d = document.createElement('i'); d.className = 'dust'; d.style.setProperty('--dx', (i % 2 ? 1 : -1) * (14 + i * 5) + 'px'); d.style.setProperty('--dy', (i * 3 - 6) + 'px'); $('w').append(d) }
+  setTimeout(() => { $('w').classList.remove('thud'); document.querySelectorAll('.summit,.dust').forEach(e => e.remove()) }, 3700)
+}
+
+// MARK: expeditions (bigger projects started in Claude; ~/.checkin/projects.json, kept fresh by a nightly scan)
+// A drawer under the card: a slim bar when closed; open, a list where each project unfolds into its to-dos.
+const daysSince = d => d ? Math.round((new Date(D.today + 'T12:00') - new Date(d + 'T12:00')) / 864e5) : null
+const projects = st => (D.projects || []).filter(p => p.status == st)
+const quietAfter = p => p.cadence == 'monthly' ? 35 : 7
+const pct = p => { const t = (p.todos || []).filter(x => !x.dropped); return t.length ? Math.round(t.filter(x => x.done).length / t.length * 100) : 0 } // a dropped task counts neither way
+let selId = null
+function patch(p, ch) { Object.assign(p, ch); drawerShown = ''; send({ project: p.id, patch: ch }); draw() } // optimistic; Swift saves
+// One to-do, by its text: Swift reads projects.json fresh, changes just that one and writes it back, so a to-do the scan
+// or /track added since the page last read the file is never lost. j: the row she tapped (its own done state is sent as `was`).
+function todoOp(p, j, set) {
+  const x = p.todos[j]; if (!x) return
+  p.todos = p.todos.map((y, k) => k == j ? { ...y, ...set } : y); drawerShown = ''
+  send({ project: p.id, patch: { todo: { t: x.t, j, was: !!x.done, set } } }); draw()
+  if (set.done && !set.dropped && !x.done) fishCheck()
+}
+
+let quickForm = false // the morning briefing replaces the check-in card; this brings the old form back for skip days
+let editingNext = null // project id whose next step is being edited
+const tickedDue = new Set() // due-today to-dos ticked this session: kept on the list, struck through
+function drawDrawer(slot) {
+  if (drawerOpen == null) drawerOpen = !!D.drawerOpen
+  const postN = postItems().length
+  const key = JSON.stringify(D.projects) + D.today + postN + selId + drawerOpen + slot + editingNext + dustCount() + busGone() + (Date.now() < leavingUntil) + (D.postcards || []).length
+  if (drawerShown == key) return
+  const keep = $('dr').querySelector('.dl')?.scrollTop || 0
+  drawerShown = key
+  $('dr').style.setProperty('--a', slot == 'am' ? AM : PM)
+  const tracked = projects('tracked').sort((a, b) => (b.last_touched || '').localeCompare(a.last_touched || ''))
+  const review = projects('proposed')
+  const n = dustCount(), leaving = Date.now() < leavingUntil
+  const dusts = (busGone() && !leaving) || !n ? '' : `<div class="dusts ${leaving ? 'leave' : ''}">${
+    Array.from({ length: Math.min(n, 24) }, (_, i) => `<span class="dust" style="--d:${(i * 0.37) % 2.4}s"></span>`).join('')}${n > 24 ? `<span class="more">+${n - 24}</span>` : ''}</div>`
+  const cards = (D.postcards || []).length
+  const head = dusts + `<div class="dh" id="dh"><span><b>◆</b> expeditions${cards ? ` <span id="stack" style="cursor:pointer">✉ ${cards}</span>` : ''}</span><span><b id="proj2" style="cursor:pointer" title="your projects">projects ▸</b>&nbsp; <b id="brief2" style="cursor:pointer" title="morning briefing">briefing ▸</b>&nbsp; <b id="setup2" style="cursor:pointer" title="day setup">setup ▸</b>&nbsp; ${postN ? `<b id="post2" style="cursor:pointer" title="small asks from your agents">postbox ▸ ${postN}</b>&nbsp; ` : ''}<span title="${tracked.some(isActive) ? 'projects this week' : 'projects tracked'}">${tracked.some(isActive) ? '★ ' + tracked.filter(isActive).length : tracked.length}</span>${
+    review.length ? `&nbsp; <b>${review.length} new</b>` : ''} ${drawerOpen ? '▴' : '▾'}</span></div>`
+  if (!drawerOpen) { $('dr').innerHTML = head; return }
+  const age = p => {
+    const d = daysSince(p.last_touched)
+    if (p.status == 'tracked' && overBudget(p)) return '<span class="age q">over budget</span>'
+    return d == null ? '' : d >= quietAfter(p) ?`<span class="age q">${d}d quiet</span>` : `<span class="age">${d ? d + 'd ago' : 'today'}</span>`
+  }
+  const detail = p => `<div class="pd">
+    <div class="dm">${esc(p.area || '')}${p.cadence ? ' · ↻ ' + p.cadence : ''} · ${pct(p)}% · ${p.status == 'proposed' ? 'to review' : 'tracking'}</div>
+    <div class="px" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden" title="${esc(p.state || p.where)}">${esc(p.state || p.where)}</div>
+    ${editingNext == p.id // the next step is yours to correct: click it, type, enter (escape cancels)
+      ? `<div class="ask"><b>↳</b><input id="nextedit" value="${esc(p.next)}" maxlength="200" placeholder="the one next step"></div>`
+      : `<div class="px" data-editnext style="cursor:text" title="click to change">↳ next: ${esc(p.next || 'not set')} <span style="opacity:.55">✎</span></div>`}
+    ${(p.todos || []).map((x, j) => [x, j]).sort((a, b) => a[0].done - b[0].done).map(([x, j]) => `<div class="td ${x.done ? 'tdn' : ''}" data-j="${j}"><div class="bx"></div><span>${esc(x.t)}</span></div>`).join('')}
+    <div class="ask"><b>+</b><input id="newtodo" placeholder="add a to-do" maxlength="100"></div>
+    <div class="pa">${p.session_link ? '<span class="chip" data-a="chat">last chat ↗</span>' : ''}${p.folder ? '<span class="chip" data-a="folder">folder ↗</span>' : ''}${
+      p.status == 'proposed' ? '<span class="chip" data-a="tracked">track</span><span class="chip" data-a="skipped">skip</span>'
+      : `<span class="chip ${isActive(p) ? 'on' : ''}" data-a="week">${isActive(p) ? '★' : '☆'} this week</span>` +
+        (p.cadence ? '<span class="chip" data-a="cycle">↻ new cycle</span>' : '') + '<span class="chip" data-a="done">done ✓</span>'}</div></div>`
+  const row = p => `<div class="prow ${p.id == selId ? 'sel' : ''}" data-id="${esc(p.id)}"><div class="pn"><span>${isActive(p) ? '★ ' : ''}${esc(p.name)}${cad(p)}</span>${age(p)}</div>
+    ${(p.todos || []).length ? `<div class="bar"><i style="width:${pct(p)}%"></i></div>` : `<div class="dm" style="margin:0">${esc(p.area || '')}</div>`}</div>` + (p.id == selId ? detail(p) : '')
+  const picked = tracked.filter(isActive), rest = tracked.filter(p => !isActive(p)) // this week's picks first, the rest under a line
+  $('dr').innerHTML = head + `<div class="dl">${picked.map(row).join('') + (picked.length && rest.length ? '<div style="border-top:1px solid rgba(255,255,255,.18);margin:6px 8px"></div>' : '') + rest.map(row).join('') ||
+    '<div class="px" style="padding:4px 8px">nothing tracked yet. open one below and press track.</div>'}${
+    review.length ? '<div class="sec" style="padding:0 8px">to review</div>' + review.map(row).join('') : ''}</div>`
+  $('dr').querySelector('.dl').scrollTop = keep
+}
+
+// MARK: whimsy: daily quote, supply drop, dust bunnies, Clawd's diary, postcards. None of it needs managing.
+const BIOMES = [['mountains', 'high peaks'], ['forest', 'old forest'], ['desert', 'red dunes'], ['snow', 'snowy pass'], ['coast', 'misty coast']]
+const doy = () => Math.round((new Date(D.today + 'T12:00') - new Date(D.today.slice(0, 4) + '-01-01T12:00')) / 864e5)
+const seeded = (n, salt) => { const x = Math.sin(doy() * 997 + salt * 131) * 10000; return Math.floor((x - Math.floor(x)) * n) } // same pick all day
+let leavingUntil = 0, lastDiary = '', postcardShown = ''
+const now5 = () => new Date().getDay() == 5
+const busGone = () => { const d = new Date(); return (d.getDay() == 5 && d.getHours() >= 17) || d.getDay() == 6 || d.getDay() == 0 }
+function streak() { // consecutive weekdays with a check-in; weekends neither count nor break it (Anne, 30 Oct; same rule as Clawd's readLog); today not logged yet doesn't break it
+  const days = new Set(D.rows.map(r => r.date)), d = new Date(D.today + 'T12:00'), wkend = () => d.getDay() == 0 || d.getDay() == 6
+  if (!days.has(iso(d))) d.setDate(d.getDate() - 1)
+  let n = 0
+  while (wkend() || days.has(iso(d))) { if (!wkend()) n++; d.setDate(d.getDate() - 1) }
+  return n
+}
+const place = () => BIOMES[Math.floor(streak() / 7) % BIOMES.length] // every 7-day streak the expedition moves on
+function photoFor(biome = place()[0]) {
+  const all = D.photos || [], mine = all.filter(f => f.startsWith(biome + '-')), pool = mine.length ? mine : all
+  return pool.length ? pool[doy() % pool.length] : ''
+}
+const quote = () => { const q = (D.quotes || []).filter(x => x.q.length <= 95); return q.length ? q[doy() % q.length] : null } // longer ones only come in supply drops
+
+function drawBand(slot, tipShown) {
+  const b = $('band'), opened = D.drop?.date == D.today
+  if (!b || b.dataset.k == D.today + opened + tipShown) return
+  b.dataset.k = D.today + opened + tipShown
+  const q = !tipShown && quote()
+  const crate = opened
+    ? `<svg viewBox="0 0 16 12" width="30" height="22" shape-rendering="crispEdges"><rect x="2" y="3" width="12" height="9" fill="#b8742a"/><rect x="2" y="6" width="12" height="1" fill="#7a4a17"/><rect x="0" y="1" width="7" height="2" fill="#c98a3c" transform="rotate(-20 3 2)"/><rect x="5" y="4" width="2" height="2" fill="#ffd34d"/></svg>`
+    : `<svg viewBox="0 0 16 24" width="32" height="48" shape-rendering="crispEdges"><path d="M1 8 Q8 -3 15 8 Z" fill="#f1efe8"/><path d="M1 8 L5 14 M15 8 L11 14 M8 8 L8 14" stroke="#f1efe8" stroke-width=".6"/><rect x="3" y="14" width="10" height="9" fill="#b8742a"/><rect x="3" y="17" width="10" height="1" fill="#7a4a17"/><rect x="7" y="14" width="2" height="9" fill="#7a4a17"/></svg>`
+  b.innerHTML = (q ? `<div><div class="qt">“${esc(q.q)}”</div><div class="qa" style="margin:4px 0 0">${esc(q.a)}</div></div>` : '<div></div>') +
+    `<div id="crate" class="${opened ? '' : 'fresh'}" title="${opened ? "today's supply drop" : 'a supply drop landed. open it'}">${crate}</div>`
+  fitBand()
+}
+// No room on this card: skip the quote rather than spill over the greeting and terrain. Rechecked once fonts load (they make it taller).
+function fitBand() { const b = $('band'), q = b?.firstChild; if (q?.querySelector('.qt') && q.offsetHeight > b.clientHeight - 20) q.innerHTML = '' }
+document.fonts.ready.then(fitBand)
+
+const STICKERS = ['sunglasses', 'flower crown', 'leaf umbrella', 'bow tie']
+const DARES = ['5 minutes outside, no phone', 'drink a full glass of water, right now', 'stand up and stretch like clawd does', 'put on a song you loved at 16', 'step outside and find something green', 'tidy one tiny thing on your desk', 'look out of the window for one full minute', 'send a thank-you to someone on the team', 'eat lunch away from the screen today', 'write down one thing that went well this week']
+const FORTUNES = ['a dust bunny whispers: the tools page fears you', 'a mountain looked at you and nodded', 'today the terrain bends your way', 'somewhere a sweet has your name on it', 'clawd predicts one small win before lunch', 'the wind says: ship the small thing', 'a quiet afternoon is coming. probably.', 'your future self is already grateful']
+function openDrop() {
+  const kind = ['sticker', 'dare', 'fortune', 'quote'][seeded(4, 1)], q = (D.quotes || [])[seeded((D.quotes || []).length, 7)]
+  const text = kind == 'sticker' ? STICKERS[seeded(STICKERS.length, 3)] : kind == 'dare' ? DARES[seeded(DARES.length, 5)]
+    : kind == 'fortune' || !q ? FORTUNES[seeded(FORTUNES.length, 9)] : q.q
+  const drop = { date: D.today, kind: kind == 'quote' && !q ? 'fortune' : kind, text, by: kind == 'quote' && q ? q.a : '' }
+  D.drop = drop
+  send({ drop })
+  if (drop.kind == 'sticker') send({ nudge: `ooh, a ${text}! wearing it all day` })
+  $('band').dataset.k = ''
+  showDrop()
+}
+function showDrop() {
+  const d = D.drop, lead = { sticker: 'a sticker for clawd', dare: "today's tiny dare", fortune: 'a fortune from the trail', quote: 'a bonus quote' }[d.kind]
+  const body = d.kind == 'sticker' ? `a ${esc(d.text)}. clawd's wearing it until midnight.` : d.kind == 'quote' ? `“${esc(d.text)}”<span class="qa">${esc(d.by)}</span>` : esc(d.text)
+  showPop(`<div class="ph">supply drop · ${lead}</div><div class="pt">${body}</div><span class="chip" data-close>nice ↵</span>`)
+}
+let keepScroll = false // a pick tap redraws the same list, so it keeps its place
+// A redraw of the same screen keeps its scroll and whatever she's typing in "Tell Bosun"; a new screen opens at the top (Anne, 30 Oct).
+const sideKey = h => (h.match(/data-screen="([^"]+)"/) || h.match(/class="ph">([^<]+)/) || [, ''])[1] + (h.includes('data-donepick') ? '|picks' : '')
+function showSide(html) {
+  const sd = $('side'), same = sd.classList.contains('on') && sd.dataset.k == sideKey(html), st = keepScroll || same ? sd.scrollTop : 0; keepScroll = false
+  const typing = document.activeElement && document.activeElement.id == 'fbIn'
+  sd.dataset.k = sideKey(html)
+  sd.style.setProperty('--a', getComputedStyle($('w')).getPropertyValue('--a') || AM)
+  sd.innerHTML = '<span id="sideX" title="close (esc)">✕</span>' + html // always-visible way out, even scrolled down
+  if (!sd.classList.contains('on')) { sd.classList.add('on'); send({ side: 'open' }) }
+  const fb = $('fbIn'); if (fb) { fb.value = fbDraft(fb.dataset.screen); if (typing) { fb.focus(); fb.setSelectionRange(fb.value.length, fb.value.length) } }
+  sd.scrollTop = st
+}
+// "Tell Bosun": a draft per screen, kept in this page and its storage until sent; the receipt comes back from Swift (fbAck).
+const fbStore = (() => { try { return window.localStorage } catch (e) { return null } })()
+const fbDraft = (k, v) => { try { if (v === undefined) return fbStore?.getItem('fb:' + k) || ''; v ? fbStore?.setItem('fb:' + k, v) : fbStore?.removeItem('fb:' + k) } catch (e) {} return v || '' }
+const fbNote = {} // screen -> the line under the box: sending, Bosun got it, or saved for him
+const fbBox = (screen, item) => `<div class="ask fbk" style="margin-top:10px;padding:4px 4px 4px 9px;align-items:center"><b>&gt;</b><input id="fbIn" data-screen="${esc(screen)}" data-item="${esc(item || '')}" placeholder="Anything to change? Tell your agents" maxlength="1000" aria-label="Anything to change? Tell your agents"><button class="fbgo" data-fbsend>Send</button></div><div class="fbn" id="fbNote">${esc(fbNote[screen] || '')}</div>`
+function fbSend() {
+  const i = $('fbIn'), t = i && i.value.trim(); if (!t) return
+  const id = 'fb-' + Date.now().toString(36), screen = i.dataset.screen
+  send({ feedback: { id, screen, item: i.dataset.item || '', t } })
+  fbDraft(screen, ''); i.value = ''; fbNote[screen] = 'Sending…'; fbNote[id] = screen; $('fbNote').textContent = fbNote[screen]
+}
+window.fbAck = (id, ok) => { const sc = fbNote[id]; if (!sc) return; fbNote[sc] = ok ? 'Received ✓' : 'Saved. Your agents pick it up on their next run.'; if ($('fbIn')?.dataset.screen == sc) $('fbNote').textContent = fbNote[sc] }
+function closeSide() { if ($('side').classList.contains('on')) { $('side').classList.remove('on'); send({ side: 'closed' }) } }
+function showPop(html) { const st = keepScroll ? $('pop').scrollTop : 0; keepScroll = false; $('pop').innerHTML = html; $('pop').classList.add('on'); $('pop').scrollTop = st }
+
+function weekStart() { const d = new Date(D.today + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d) }
+// Ticking a drawer to-do: a dust bunny hops down from the pile to the box, takes the tick and carries it back.
+// The pile grows by one when the win is saved. On the page body, so a drawer redraw mid-flight doesn't wipe it.
+function dustDelivery(j) {
+  const box = $('dr').querySelector(`.pd .td[data-j="${j}"] .bx`)?.getBoundingClientRect()
+  if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const last = [...$('dr').querySelectorAll('.dusts .dust')].pop()?.getBoundingClientRect(), dr = $('dr').getBoundingClientRect()
+  const home = last ? [last.left + 13, last.top] : [dr.left + 14, dr.top - 9], at = [box.left + 2, box.top - 6]
+  const s = document.createElement('span'); s.className = 'dust'
+  s.style.cssText = 'position:fixed;left:0;top:0;z-index:9;animation:none;pointer-events:none'
+  s.innerHTML = '<b style="position:absolute;left:1px;top:-12px;color:#ffd14d;font-size:11px;opacity:0">✓</b>'
+  const go = ([x, y], up = 0) => `translate(${x}px,${y - up}px)`, mid = [(home[0] + at[0]) / 2, (home[1] + at[1]) / 2]
+  document.body.append(s)
+  s.animate([{ transform: go(home) }, { transform: go(mid, 30), offset: .2 }, { transform: go(at), offset: .4 }, { transform: go(at, 3), offset: .45 },
+    { transform: go(at), offset: .5 }, { transform: go(mid, 30), offset: .75 }, { transform: go(home) }], { duration: 2200, easing: 'ease-in-out' }).onfinish = () => s.remove()
+  s.firstChild.animate([{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1, offset: .5 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: 2200 })
+}
+function dustCount() { // ticked to-dos and finished missions since Monday
+  const ws = weekStart()
+  return (D.wins || []).filter(w => w.date >= ws).length + D.rows.filter(r => r.date >= ws && r.mission_done == 'done').length
+}
+
+const SELF = ['i ate a sweet.', 'i watched a cloud. it was fine.', 'a dust bunny told me a secret. not telling.', 'i guarded the terrain line.', 'i napped. professionally.', 'i counted the meetings twice, to be sure.', 'i thought about snacks for a while.']
+const who = () => (D.settings?.name || 'you').toLowerCase() // Clawd's diary calls you by name
+function diaryLine(am, pm) { // Clawd shows this when you hover over it
+  const n = (D.events || []).length, m = am?.mission, k = (D.wins || []).filter(w => w.date == D.today).length
+  const won = pm?.mission_done == 'done' && m
+  const line = [
+    `day ${streak() || 1}.`,
+    n ? `${who()} climbed ${n} meeting${n > 1 ? 's' : ''}${won ? ` and summited "${m.slice(0, 40)}"` : ''}.` : won ? `${who()} summited "${m.slice(0, 40)}".` : 'no climbs today. open sky.',
+    k ? `${k} dust bunn${k > 1 ? 'ies' : 'y'} joined us.` : '',
+    pm ? (pm.energy <= 2 ? who() + ' looked tired. i kept quiet.' : pm.energy >= 4 ? who() + ' had sparkle tonight.' : '') : '',
+    SELF[seeded(SELF.length, 11)],
+  ].filter(Boolean).join(' ')
+  if (line != lastDiary) { lastDiary = line; send({ diary: line }) }
+}
+
+// What the phone widget shows (Clawd.js in Scriptable); sent only when it changes, Swift copies it to iCloud.
+let phoneShown = ''
+function phoneSync(am, pm) {
+  const last = pm || am
+  const snap = { today: D.today, am: !!am, pm: !!pm, mood: last?.mood || 3, mission: am?.mission || '', mission_done: pm?.mission_done || '',
+    streak: streak(), photo: photoFor(), quote: quote(), drop: D.drop?.date == D.today ? D.drop : null }
+  const k = JSON.stringify(snap)
+  if (k != phoneShown) { phoneShown = k; send({ phone: snap }) }
+}
+
+function postcard(p) {
+  const [, name] = BIOMES.find(b => b[0] == p.biome) || BIOMES[0]
+  return `<div class="ph">postcard · ${p.date}</div><div class="pc" style="background-image:url('${photoFor(p.biome)}')"><div class="stamp">◆</div></div>
+    <div class="pt">greetings from the ${name}! ${p.days} days on the trail. love, clawd</div>`
+}
+function checkPostcard() { // arrive somewhere new on day 7, 14, 21...
+  const n = streak(), got = D.postcards || []
+  if ($('pop').classList.contains('on')) return // don't cover another pop-up; it shows on a later render
+  if (!n || n % 7 || got.some(p => p.date == D.today) || postcardShown == D.today) return
+  postcardShown = D.today
+  const p = { date: D.today, days: n, biome: place()[0] }
+  D.postcards = [...got, p]
+  send({ postcard: p })
+  showPop(postcard(p) + '<span class="chip" data-close>lovely ↵</span>')
+}
+let stackAt = 0
+function showStack() {
+  const all = (D.postcards || []).slice().reverse(), p = all[stackAt % all.length]
+  showPop(postcard(p) + `${all.length > 1 ? '<span class="chip" data-next>next ›</span> ' : ''}<span class="chip" data-close>close</span>`)
+}
+
+// MARK: day setup. Shown once after the morning check-in (and from "setup ▸"), never as a ping.
+// Pick the week's projects, start agent jobs before the focus block, then focus. Resume notes need nothing from you:
+// project chats save their own (/track, per the workspace rules) and the nightly scan catches the rest.
+const CAP = 5
+const isActive = p => p.active_week == weekStart()
+const overBudget = p => !!p.budget_until && p.budget_until < D.today
+// Monthly work is due in the week of the month's first Tuesday (when the monthly routines run); weekly work every week.
+const due = p => { const t = new Date(weekStart() + 'T12:00'); t.setDate(t.getDate() + 1); return p.cadence == 'weekly' || (p.cadence == 'monthly' && t.getDate() <= 7) }
+// Weekly review: Fridays of its week. Quarterly: every morning for 10 days, it needs a proper block.
+const reviewReady = () => { const r = D.review; if (!r?.path) return null; return r.quarterly ? (daysSince(r.date) <= 10 ? r : null) : (r.date >= weekStart() && now5() ? r : null) }
+const reviewLabel = r => r.quarterly ? 'quarterly review · 1 to 2 hours, block the time' : 'learning review · 20 min'
+const cad = p => !p.cadence ? '' : p.cadence == 'monthly' && due(p) ? ' ↻ due' : ' ↻' // weekly is always due, so no label
+let picking = false, justCopied = '' // the job whose brief was just copied, so the panel can say what to do next
+const kicked = new Set() // date + id of agent jobs started from setup
+const jobGist = t => { t = String(t || ''); const m = t.search(/\S*\/\S*|\b[\w-]+\.(md|json|html|py|xlsx|csv)\b/); let c = m < 0 ? t : t.slice(0, m); // plain words: stop before a file path, cut at a word
+  if (c.length > 90) c = c.slice(0, 90).replace(/\s+\S*$/, ''); if (c.length < t.trim().length) c = c.replace(/\s(in|as|using|from|into)\s.*$/i, '') // a short complete title, never cut with "…" (Anne, 30 Oct); the full brief goes with the kick-off
+  return c.replace(/[\s,;:(]+((as|for|in|to|from|of|the|at|with|and|a)\s*)*$/i, '').trim() }
+function showSetup(just) { // just: the check-in row submitted a moment ago, before Swift has logged it
+  const tracked = projects('tracked'), active = tracked.filter(isActive)
+  const am = just || D.rows.find(r => r.date == D.today && r.slot == 'am'), now = new Date(), nowM = now.getHours() * 60 + now.getMinutes()
+  // Your booked focus blocks still ahead today (work hours only); without any, the longest meeting-free stretch left
+  const mt = missionTodo(am?.mission) // marked in today's list; every line here is to tick or open, or it goes (Anne, 29 Oct)
+  const blocks = (D.focus || []).map(f => ({ s: Math.max(f.s, DAY0, nowM), e: Math.min(f.e, DAY1) })).filter(b => b.e - b.s >= 15)
+  const w = blocks[0] || bestWindow(nowM)
+  const win = blocks.length ? blocks.map(b => `${hm(b.s)}–${hm(b.e)}`).join(', ') : w ? `${hm(w.s)}–${hm(w.e)}` : 'your next free stretch'
+  const nextMeet = workEvents().filter(e => e.s > nowM).sort((a, b) => a.s - b.s)[0]
+  if (picking || !active.length) {
+    const h = '<div class="ph">day setup</div>' + `<div class="pt">pick this week's projects, ${CAP} at most</div>` +
+      tracked.map(p => `<span class="chip ${isActive(p) ? 'on' : ''}" data-pick="${esc(p.id)}" style="${p.cadence && !due(p) ? 'opacity:.5' : ''}">${esc(p.name)}${cad(p)}</span>`).join('') +
+      `<div class="dm">${active.length} of ${CAP} picked</div><span class="chip" data-donepick>Done ↵</span>` + fbBox('day setup')
+    return showSide(h)
+  }
+  // A job for work she parked (the Solid Green draft, until she talks to Marc) waits with it: matched on the parked to-do's names.
+  // ponytail: name match only (capitalised words after the first); a parked flag on the job itself if the scan learns one
+  const parkedJob = p => (p.todos || []).some(x => x.parked && !x.done && (n => n.length && n.every(w => p.agent_job.includes(w)))(x.t.split(/\s+/).slice(1).filter(w => /^[A-Z][a-z]/.test(w))))
+  const jobs = active.filter(p => p.agent_job && !parkedJob(p)), r = reviewReady()
+  const late = tracked.filter(overBudget)
+  const sec = t => `<div class="sec">${t}</div>`
+  // One list: today's planned to-dos, today's win, and her agreed to-dos due today or overdue, one group per project (qc, 30 Oct).
+  // Ticked ones stay on the list (struck through) until the widget reloads, so a tick never makes a task vanish.
+  const todayTodos = tracked.flatMap(p => (p.todos || []).map((x, j) => ({ p, x, j }))).filter(o => !o.x.planned && o.x.due && o.x.due <= D.today && !o.x.dropped && agreed(o.x) && o.x.src != 'bosun-pick' && levelOf(o.x) != 'waiting' && (!o.x.done || tickedDue.has(o.p.id + '|' + o.j))) // dropped, parked or not hers: off
+  const tag = (t, hot) => ` <span class="tgp${hot ? ' hot' : ''}">${t}</span>`, tt = todayTasks()
+  const list = tt.map(o => ({ ...o, pre: o.x === mt?.x ? tag('★ today\'s win') : '' })).concat(mt && !tt.some(o => o.x === mt.x) ? [{ ...mt, pre: tag('★ today\'s win') }] : [])
+    .concat(todayTodos.map(o => ({ ...o, at: `data-due="${esc(o.p.id)}|${o.j}"`, pre: o.x.due < D.today ? tag('overdue', 1) : tag('due today') })))
+  const budget = p => 'Its time budget ended ' + new Date(p.budget_until + 'T12:00').toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + '. Decide in its chat.'
+  late.filter(p => list.some(o => o.p === p)).forEach(p => list.push({ p, x: { t: 'Reshape or close it', noTick: true, detail: budget(p) }, at: `data-late="${esc(p.id)}"`, pre: tag('over its time budget', 1) })) // one group per project (qc, 30 Oct)
+  let h = '<div class="ph">day setup</div>' + sec(`today's tasks${mt && w ? ` · focus block ${win}` : ''}`) + (list.length ? taskRows(list) : '<div class="px">Nothing on today\'s list yet. Open the briefing to set it.</div>') + addBox(D.today, 'Add a task of your own for today')
+  if (r) h += sec('this week') + group('data-review', r.quarterly ? 'Quarterly review · 1 to 2 hours, block the time' : 'Learning review · 20 min', 'This week\'s rule changes from your corrections.', '<div class="td" data-review style="cursor:pointer"><span style="flex:1"><span class="tt">Approve or drop each change</span></span></div>')
+  if (jobs.length) h += sec(nextMeet ? `start these agent jobs before your ${hm(nextMeet.s)} meeting` : 'start these agent jobs now') +
+    jobs.map(p => group(`data-job="${esc(p.id)}"`, p.name, '', `<div class="td ${kicked.has(D.today + p.id) ? 'tdn' : ''}" data-job="${esc(p.id)}" style="cursor:pointer"><span style="flex:1"><span class="tt">${esc(jobGist(p.agent_job))}</span><span class="tdd">An agent drafts it in a new chat; nothing goes live.</span></span></div>`)).join('') +
+    (justCopied ? `<div class="dm" style="color:var(--a)">✓ new chat opened for ${esc(justCopied)}, with its handover and brief. press enter to start (if it's empty, ⌘V)</div>` : '')
+  const unpicked = tracked.filter(p => p.cadence == 'monthly' && due(p) && !isActive(p))
+  if (unpicked.length) h += sec('due this week, not picked') + unpicked.map(p => `<span class="chip" data-pick="${esc(p.id)}">+ ${esc(p.name)}</span>`).join('')
+  const lateOnly = late.filter(p => !list.some(o => o.p === p))
+  if (lateOnly.length) h += sec('past their time budget · reshape or close, don\'t extend') + lateOnly.map(p => group(`data-late="${esc(p.id)}"`, p.name, '',
+    `<div class="td" data-late="${esc(p.id)}" style="cursor:pointer"><span style="flex:1"><span class="tt">Reshape or close it</span><span class="tdd">${budget(p)}</span></span></div>`)).join('') // a one-tap way into the decision, not a note to remember
+  showSide(h + '<div style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)"><span class="chip" data-close>Done, start my day ↵</span><span class="chip" data-repick>Change this week\'s projects</span></div>' +
+    fbBox('day setup'))
+}
+
+// Clawd's guiding nudges, checked on every 30 s render.
+function guide(mins, today, am, pm, slot) {
+  sentThisRender = false
+  // Missing check-ins, meetings and long stretches are Clawd's body language now (it reads ~/.claude-pet/meetings.json), not bubbles.
+  if (now5() && mins >= 1020) { if (!nudged[today + 'bus']) leavingUntil = Date.now() + 5000; once(today + 'bus', { nudge: 'bus:have a lovely weekend!' }) }
+  // The postbox at 12:30 and 16:30: Clawd mentions it once, at the first minute that isn't inside a meeting (his inbox plays a sound).
+  const post = postItems().length, inMeeting = workEvents().some(e => mins >= e.s && mins < e.e)
+  for (const [at, end, k] of [[750, 990, 'post1'], [990, 1440, 'post2']]) if (post && mins >= at && mins < end && !inMeeting) once(today + k, { nudge: `cheer:postbox: ${post} small ask${post > 1 ? 's' : ''}` })
+  // no "window open" nudge: she plans times in Google Calendar (Bosun, 2 Nov)
+}
+
+// Once the briefing has set the day: what you're on now and what's next, from today's plan.
+function nowNext(mins) {
+  const plan = (D.day && D.day.plan) || []
+  if (!plan.length) return ''
+  const k = plan.findIndex(x => x.s > mins), cur = k < 0 ? plan[plan.length - 1] : plan[k - 1], nxt = k < 0 ? null : plan[k]
+  const tx = x => esc(x.meet ? x.t : missionTitled(x.t).title) // the task's short title, never cut mid-word (Anne, 30 Oct)
+  return `<div class="dm" style="margin-top:6px">${cur ? 'now: ' + tx(cur) : 'free till ' + hm(nxt.s)}${nxt ? ` → ${hm(nxt.s)} ${tx(nxt)}` : ''}</div>`
+}
+
+function terrain(mins, win) {
+  if (!D.calendar) return `<div class="top sm"><span>today's terrain</span><span>calendar not connected</span></div>`
+  const ev = workEvents()
+  const busy = t => ev.some(e => e.s < t + 15 && e.e > t)
+  const X = t => Math.min(300, Math.max(0, (t - DAY0) * 300 / (DAY1 - DAY0))), Y = t => busy(t) ? 12 : 44
+  let pts = []
+  for (let t = DAY0; t < DAY1; t += 15) pts.push(`${X(t)},${Y(t)}`, `${X(t + 15)},${Y(t)}`)
+  const climbs = ev.length ? `${ev.length} climb${ev.length > 1 ? 's' : ''}` : 'open terrain'
+  const label = win ? `window ${hm(win.s)}–${hm(win.e)}` : win === false ? '' : 'no clear window' // false: after check-in, no window (2 Nov)
+  const band = win ? `<rect x="${X(win.s)}" y="0" width="${X(win.e) - X(win.s)}" height="50" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 3"/>` : ''
+  // Your focus blocks (anything you booked with nobody else on it) as a green strip along the bottom
+  const focus = (D.focus || []).filter(f => f.e > DAY0 && f.s < DAY1)
+    .map(f => `<rect x="${X(f.s)}" y="45" width="${Math.max(2, X(f.e) - X(f.s))}" height="5" fill="#7fd68a" fill-opacity=".9"/>`).join('')
+  const yt = Math.floor(Math.min(Math.max(mins, DAY0), DAY1 - 1) / 15) * 15
+  return `<div class="top sm" style="gap:14px"><span>terrain · ${climbs}${focus ? ' · <span style="color:#7fd68a">focus</span>' : ''}</span><span>${label}</span></div>
+    <svg viewBox="0 0 300 50" preserveAspectRatio="none">${band}${focus}
+    <polyline fill="var(--a)" fill-opacity=".14" points="0,50 ${pts.join(' ')} 300,50"/>
+    <polyline fill="none" stroke="var(--a)" stroke-width="2" points="${pts.join(' ')}"/>
+    <circle cx="${X(mins)}" cy="${Y(yt)}" r="4" fill="#fff"/><circle cx="${X(mins)}" cy="${Y(yt)}" r="8" fill="none" stroke="#fff" stroke-opacity=".4"/></svg>
+    <div class="rl"><span>08:00</span><span>11:00</span><span>14:00</span><span>17:00</span></div>`
+}
+
+// Expedition weather: a morning sky (top) and evening sky (bottom) for each of the last 14 days.
+// Sun = high energy (4-5), sun behind a cloud = 3, rain = 2, storm = 1, a dash = no check-in. Hover a day for the numbers.
+function sky(x, y, v) {
+  const r = (dx, dy, w, h, c) => `<rect x="${x + dx}" y="${y + dy}" width="${w}" height="${h}" fill="${c}"/>`
+  if (!v) return r(4, 8, 8, 2, 'rgba(255,255,255,.18)')
+  if (v >= 4) return r(4, 4, 8, 8, '#f5c542') + [[7, 1], [7, 13], [1, 7], [13, 7]].map(([a, b]) => r(a, b, 2, 2, '#f5c542')).join('')
+  const cloud = v == 3 ? '#e3e8ee' : '#9aa5b3'
+  return (v == 3 ? r(10, 1, 4, 4, '#f5c542') : '') + r(2, 6, 12, 5, cloud) + r(5, 3, 6, 3, cloud) +
+    (v == 2 ? [3, 7, 11].map(a => r(a, 12, 1, 3, '#6fbfee')).join('') : '') +
+    (v == 1 ? r(7, 11, 2, 2, '#ffd34d') + r(6, 13, 2, 2, '#ffd34d') : '')
+}
+function trend(today) {
+  const W = 300 / 14
+  const cols = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date(today + 'T12:00'); d.setDate(d.getDate() - 13 + i)
+    const get = s => D.rows.find(r => r.date == iso(d) && r.slot == s)?.energy || 0
+    const am = get('am'), pm = get('pm'), x = Math.round(i * W) + 2
+    const tip = am || pm ? `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' }).toLowerCase()}: morning ${am || '·'}, evening ${pm || '·'}` : 'no check-in'
+    return `<g><title>${tip}</title><rect x="${Math.round(i * W)}" y="0" width="${W}" height="46" fill="transparent"/>${sky(x, 1, am)}${sky(x, 24, pm)}</g>`
+  }).join('')
+  const n = D.rows.length
+  return `<div class="top sm" style="margin-top:10px"><span>expedition weather · 14d</span><span class="lc">am / pm</span></div>
+    <svg viewBox="0 0 300 46" width="100%" height="40" shape-rendering="crispEdges" style="display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))">${cols}</svg>
+    <div class="ins">↳ ${esc(D.insight) || (n < 14 ? `insights unlock after 14 logs (${n} so far)` : 'your first weekly insight lands tuesday morning')}</div>`
+}
+
+document.addEventListener('input', e => { if (e.target.id == 'nextIn' && eve) { const c = eve.stale.find(c => !c.ans); if (c) c.draft = e.target.value; const b = document.querySelector('[data-nx=set]'); if (b) b.disabled = !e.target.value.trim() } }) // what she types survives a redraw
+document.addEventListener('input', e => { if (e.target.id == 'fbIn') fbDraft(e.target.dataset.screen, e.target.value); if (ed && e.target.id == 'edT') ed.nt = e.target.value; if (ed && e.target.id == 'edD') ed.day = e.target.value }) // kept as she types, until sent
+document.addEventListener('input', e => { if (e.target.id == 'staleThen' && eve) { const c = eve.stale.find(c => !c.ans); if (c) c.thenDraft = e.target.value } }) // the step she types is kept
+document.addEventListener('click', e => {
+  if (e.target.closest('#crate')) return D.drop?.date == D.today ? showDrop() : openDrop()
+  if (e.target.closest('#sideX') || e.target.closest('#side [data-close]')) return closeSide()
+  if (e.target.closest('[data-close]')) return $('pop').classList.remove('on')
+  const byId = el => D.projects.find(x => x.id == el.dataset[Object.keys(el.dataset)[0]])
+  if (e.target.closest('#openBrief')) return send({ briefing: 'open' })
+  if (e.target.closest('#quickCheck')) { quickForm = true; return draw() }
+  if (e.target.closest('#brief2')) return send({ briefing: 'open' })
+  if (e.target.closest('#proj2')) return send({ projects: 'open' }) // the projects page (the ridge, 23 Nov)
+  if (e.target.closest('#post2')) return showPostbox(true)
+  if (e.target.closest('#closeLine')) return showClose()
+  const po = e.target.closest('[data-post]')
+  if (po) {
+    const a = po.dataset.post, k = postList[postAt]
+    if (a == 'back') { postAt = Math.max(0, postAt - 1); return showPostbox() }
+    if (!k) return
+    const [pid, t] = fromKey(k)
+    if (a == 'chat') return openTask(pid, t)
+    if (a == 'done') editTodo(pid, t, { done: true })
+    postAt++; return showPostbox()
+  }
+  const nx = e.target.closest('[data-nx]')
+  if (nx && eve) return nextAnswer(nx.dataset.nx, nx.dataset.i)
+  const sb = e.target.closest('[data-stale]')
+  if (sb && eve) { // a "still true?" answer: kept until "close the day", so ← can undo it
+    const c = eve.stale.find(c => !c.ans); if (!c) return
+    if (c.kind == 'wait') c.thenDraft = $('staleThen')?.value ?? c.thenDraft
+    c.ans = sb.dataset.stale; eve.hist.push('s|' + c.key); eve.busy = performance.now() + 3000; showClose(); return closeLine()
+  }
+  const ev = e.target.closest('[data-eve]')
+  if (ev && eve) {
+    const a = ev.dataset.eve
+    if (a == 'back') { if (eve.hist.length && !eve.closed) { const k = eve.hist.pop(), c = eve.stale.find(c => 's|' + c.key == k), f = eve.list.find(x => x.key == k); if (c) c.ans = null; else if (f) f.state = 'wait'; eve.stampT = 0; eve.mood = 'calm' } return showClose() }
+    if (a == 'close') return eve.list.some(f => f.state == 'wait') || eve.stale.some(c => !c.ans) || eve.closed ? null : eveClose()
+    return eveAnswer(a)
+  }
+  if (e.target.closest('[data-fbsend]')) return fbSend()
+  if (e.target.closest('#edT, #edD, #addIn, #addP')) return // typing or picking: nothing redraws
+  const eb = e.target.closest('[data-edit]')
+  if (eb) { ed && ed.key == eb.dataset.edit ? (ed = null) : edOpen(eb.dataset.edit); edMsg = ''; return eve && $('side').dataset.k == 'evening close' ? showClose() : showSetup() }
+  if (e.target.closest('[data-edx]')) { ed = null; return eve && $('side').dataset.k == 'evening close' ? showClose() : showSetup() }
+  if (e.target.closest('[data-edsave], [data-eddel]')) {
+    const r = edSave(!!e.target.closest('[data-eddel]')), f = r && eve && eve.list.find(x => x.key == r.key)
+    if (f) { if (r.del) { f.state = 'drop'; f.pre = true } else { f.t = r.nt; f.key = taskKey(r.pid, r.nt); if (r.day != D.today) { f.state = 'later'; f.day = r.day } } }
+    return eve && $('side').dataset.k == 'evening close' ? (showClose(), closeLine()) : showSetup()
+  }
+  if (e.target.closest('#fbIn')) return // typing: nothing redraws
+  const lk = e.target.closest('[data-url]')
+  if (lk) return send({ open: lk.dataset.url }) // a link from the paper: chat, walkthrough or file
+  const tk = e.target.closest('[data-tt]')
+  if (tk) { // today's list: the box ticks (saved at once), ↗ opens its chat, the words do nothing
+    const [pid, t] = fromKey(tk.dataset.tt)
+    if (e.target.closest('[data-open]')) return openTask(pid, t)
+    if (!e.target.closest('[data-tick]')) return
+    const p = D.projects.find(x => x.id == pid), j = findTodo(p, t), x = j >= 0 && p.todos[j]
+    if (x) { if (x.planned < D.today) tickedTT.add(tk.dataset.tt); todoOp(p, j, { done: !x.done }) }
+    keepScroll = true; return showSetup()
+  }
+  if (e.target.closest('#setup, #setup2')) return $('side').classList.contains('on') ? closeSide() : showSetup() // setup ▸ toggles
+  if (e.target.closest('[data-donepick]')) { picking = false; return projects('tracked').some(isActive) ? showSetup() : closeSide() }
+  if (e.target.closest('[data-repick]')) { picking = true; return showSetup() }
+  const pk = e.target.closest('[data-pick]')
+  if (pk) {
+    keepScroll = true
+    const p = byId(pk), full = projects('tracked').filter(isActive).length >= CAP
+    picking = true
+    if (p && (isActive(p) || !full)) patch(p, { active_week: isActive(p) ? '' : weekStart() })
+    showSetup()
+    if (p && full && !isActive(p)) $('side').querySelector('.dm').textContent = `${CAP} is the cap: unpick one first`
+    return
+  }
+  const du = e.target.closest('[data-due]')
+  if (du) { // the box ticks it (saved like a tick in the drawer); the words open that project's last chat
+    const [id, j] = du.dataset.due.split('|'), p = D.projects.find(x => x.id == id)
+    if (p && e.target.closest('[data-open]')) return send({ task: { id, j: +j, link: p.todos[+j]?.link || p.session_link || '' } }) // its chat if still open, else a new chat from the project's handover
+    if (!e.target.closest('[data-tick]')) return // only the box ticks; the words do nothing, so a stray click never changes anything
+    if (p && p.todos[+j]) { tickedDue.add(du.dataset.due); todoOp(p, +j, { done: !p.todos[+j].done }) }
+    keepScroll = true; return showSetup()
+  }
+  const lt = e.target.closest('[data-late]')
+  if (lt) { const p = byId(lt); if (p?.session_link) send({ open: p.session_link }); return }
+  const jb = e.target.closest('[data-job]')
+  if (jb) {
+    const p = byId(jb)
+    if (p) { send({ job: p.id }); kicked.add(D.today + p.id); justCopied = p.name } // Swift opens a new chat with the handover + brief
+    return showSetup()
+  }
+  if (e.target.closest('[data-review]')) { send({ usage: 'review' }); return send({ open: D.review.link || D.review.path }) } // the review's own chat, where you approve changes
+  if (e.target.closest('[data-next]')) { stackAt++; return showStack() }
+  if (e.target.closest('#stack')) { stackAt = 0; e.stopPropagation(); return showStack() }
+  if (e.target.closest('#dh')) { drawerOpen = !drawerOpen; send({ drawer: drawerOpen ? 'open' : 'closed' }); draw(); return }
+  const pr = e.target.closest('.prow')
+  if (pr) { selId = selId == pr.dataset.id ? null : pr.dataset.id; draw(); return }
+  const p = selId && D.projects.find(x => x.id == selId)
+  if (e.target.closest('.pd [data-editnext]')) { editingNext = selId; drawerShown = ''; draw(); $('nextedit')?.focus(); $('nextedit')?.select(); return }
+  const td = e.target.closest('.pd .td')
+  if (p && td) { const j = +td.dataset.j, x = p.todos[j]; if (!x) return; todoOp(p, j, { done: !x.done }); if (!x.done) dustDelivery(j); return }
+  const a = e.target.closest('.pd [data-a]')?.dataset.a
+  if (p && a) {
+    if (a == 'chat') send({ open: p.session_link })
+    else if (a == 'folder') send({ open: p.folder })
+    else if (a == 'cycle') { p.todos = (p.todos || []).map(x => ({ ...x, done: false })); drawerShown = ''; send({ project: p.id, patch: { todo: { reset: true } } }); draw() } // on the fresh file, so nothing the scan added is lost
+    else if (a == 'week') patch(p, { active_week: isActive(p) ? '' : weekStart() })
+    else patch(p, { status: a })
+    return
+  }
+  const s = e.target.closest('.s')
+  if (s) {
+    const k = s.parentNode.dataset.k, v = +s.dataset.v
+    pick[k] = v
+    s.parentNode.querySelectorAll('.s').forEach(x => x.classList.toggle('on', +x.dataset.v <= v))
+    if (k == 'mood') $('face').textContent = FACES[v - 1]
+    $('err').textContent = ''
+    if ($('echo')) echoTap($('echo'), k, v, pick) // Clawd under the check-in acts it out
+  }
+  const c = e.target.closest('.chip')
+  if (c) {
+    pick.mission_done = c.dataset.v
+    c.parentNode.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x == c))
+    $('err').textContent = ''
+  }
+  if (e.target.id == 'go') submit(e.target.dataset.slot)
+})
+document.addEventListener('keydown', e => {
+  if (e.target.id == 'fbIn' && e.key == 'Enter') return fbSend() // or the Send button
+  if (e.target.id == 'addIn' && e.key == 'Enter') { if (addOwn()) eve && $('side').dataset.k == 'evening close' ? showClose() : showSetup(); return }
+
+  if (e.key == 'Escape' && $('side').classList.contains('on') && e.target.id != 'nextedit') return closeSide()
+  if (e.target.id == 'nextedit' && (e.key == 'Enter' || e.key == 'Escape')) {
+    const p = D.projects.find(x => x.id == editingNext), t = e.target.value.trim()
+    editingNext = null
+    if (e.key == 'Enter' && p && t && t != p.next) patch(p, { next: t }); else { drawerShown = ''; draw() }
+    return
+  }
+  if (e.target.id == 'staleThen') return // Enter in the step field mustn't submit the check-in
+  if (e.target.id == 'nextIn') { if (e.key == 'Enter') nextAnswer('set'); return }
+  if (e.key != 'Enter') return
+  if (e.target.id == 'newtodo') {
+    const p = D.projects.find(x => x.id == selId), t = e.target.value.trim()
+    if (p && t) { p.todos = [...(p.todos || []), { t, done: false, src: 'anne' }]; drawerShown = ''; send({ project: p.id, patch: { todo: { add: { t, done: false, src: 'anne' } } } }); draw() } // src anne: she agreed it (make_briefing.py)
+  } else if ($('go')) submit($('go').dataset.slot)
+})
+
+// MARK: today's list (28 Oct). A to-do she put on a day's list carries planned = that date (save_briefing.py).
+// The midday card ticks them, the postbox holds Bosun's small asks she hasn't planned, and the evening closes each one.
+// Same words as make_briefing.py's ADMIN: keep the two in step.
+const ADMIN_RE = /\b(log|chase|invoice|book|screenshots?|skip rates?|result|tracker|check rules|reflection|learning review)\b/i
+const WAIT_RE = /^\s*(wait(ing)?\s+(for|on|until)|await(ing)?\b|pending\b)/i // same as make_briefing.py's WAITING
+const levelOf = x => WAIT_RE.test(x.t) ? 'waiting' : x.stage || (ADMIN_RE.test(x.t) ? 'admin' : 'make') // waiting wording wins: never her task, never the postbox
+
+// "Still true?" cards at the evening close (Anne, 28 Oct): waiting items over 3 working days since asked, to-dos untouched 10+ days.
+const dayGap = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5)
+const workGap = (a, b) => { let n = 0; const d = new Date(a + 'T12:00'), e = new Date(b + 'T12:00'); while (d < e) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n++ } return n }
+function staleItems() { // waiting items first, then to-dos, oldest first in each
+  const out = []
+  ;(D.projects || []).filter(p => p.status == 'tracked').forEach(p => (p.waiting_on || []).filter(w => !w.dropped && w.who).forEach(w => {
+    const from = [w.checked, w.since].find(d => /^\d{4}-\d{2}-\d{2}$/.test(d || '')) // no usable date: ask once now; "still waiting" dates it
+    if (!from || workGap(from, D.today) > 3) out.push({ kind: 'wait', pid: p.id, name: p.name, who: w.who, what: w.what || '', then: w.then || '', next: p.next || '', age: from ? dayGap(from, D.today) : 999, key: 'w|' + p.id + '|' + w.who + '|' + (w.what || '') })
+  }))
+  ;(D.projects || []).filter(p => (p.status == 'tracked' && !p.cadence) || p.id == 'small-tasks').forEach(p => (p.todos || []).forEach(x => {
+    const lv = levelOf(x) // a waiting to-do is never on her list, so it gets a card here (or it would sit for ever)
+    if (x.done || (x.planned && lv != 'waiting') || (x.due && x.due > D.today) || /^each month/i.test(x.t) || lv == 'admin') return
+    const from = x.checked || x.added || p.last_touched // a to-do with no date of its own goes by its project's last touch
+    if (from && dayGap(from, D.today) >= 10 && !out.some(o => o.key == taskKey(p.id, x.t))) out.push({ kind: 'todo', pid: p.id, name: p.id == 'small-tasks' ? 'small task' : p.name, t: x.t, age: dayGap(from, D.today), key: taskKey(p.id, x.t) })
+  }))
+  return out.sort((a, b) => (a.kind == 'wait' ? 0 : 1) - (b.kind == 'wait' ? 0 : 1) || b.age - a.age) // waiting first: only she knows if it came in
+}
+// A waiting card's "when it lands" step: the item's own `then`, else an editable "Act on <who>'s reply" (the project's next is often a different job).
+function staleCards() { // up to 3 a night; on Friday one more card clears whatever is still left
+  const all = staleItems(), cards = all.slice(0, 3).map(x => ({ ...x }))
+  if (new Date(D.today + 'T12:00').getDay() == 5 && all.length > 3) cards.push({ kind: 'rest', items: all.slice(3), key: 'rest' })
+  return cards
+}
+// "What's next?" at the evening close (Anne, 29 Oct): only she sets a project's next step. One card per tracked project
+// she worked on today (touched, a to-do ticked or planned today), until the evening check-in is logged. Skipped: nothing changes.
+// A check that the system works ("check X comes up / appears / runs") is Bosun's, never her next step (Anne, 29 Oct).
+const SYSCHECK_RE = /^\s*check\b.*\b(comes? up|appears?|shows? up|runs?|fires?|works?|lands?)\b/i
+// A task as she sees it: a short complete title (the project's "suggest" line it starts with) and the rest in full, never cut (Anne, 30 Oct).
+function titled(p, t) {
+  const s = ((p && p.suggest) || []).find(x => t.startsWith(x))
+  if (!s || s == t) return { title: t, detail: '' }
+  const r = t.slice(s.length).replace(/^[ ,:;]+/, '')
+  return { title: s, detail: r ? r[0].toUpperCase() + r.slice(1) : '' }
+}
+function missionTitled(m) { // today's win on the card: titled by the to-do it came from, as the paper titled it
+  for (const p of D.projects || []) { const x = (p.todos || []).find(x => x.t == m); if (x) { const i = info(p, x); return { title: i.title, detail: i.detail } } }
+  return { title: m || '', detail: '' }
+}
+function nextCards() { // only "tracked" projects: "bosun" ones are the system's. The line under the name: first sentence or clause of summary (a mid-clause cut hides the point)
+  if (D.rows.some(r => r.date == D.today && r.slot == 'pm')) return [] // the day is closed: the cards don't come back tonight
+  const ticked = new Set((D.wins || []).filter(w => w.date == D.today).map(w => w.project))
+  return (D.projects || []).filter(p => p.status == 'tracked' && p.id != 'small-tasks' && (p.last_touched == D.today || ticked.has(p.id) || (p.todos || []).some(x => x.planned == D.today))
+    && !(p.todos || []).some(x => !x.done && !x.dropped && x.planned != D.today && levelOf(x) != 'waiting')) // no busywork: ask only where nothing is lined up next (Anne, 30 Oct)
+    .map(p => { const pref = x => ((p.suggest || []).some(s => x.t.startsWith(s)) ? 0 : 1) + (levelOf(x) == 'admin' ? 2 : 0) // no ideas saved: its open to-dos, `suggest` picks first, postbox-level asks last
+      const open = (p.todos || []).filter(x => !x.done && !x.dropped && levelOf(x) != 'waiting').sort((a, b) => pref(a) - pref(b)).map(x => x.t)
+      return { kind: 'next', pid: p.id, name: p.name, state: (p.summary || p.state || '').split(/(?<=[.!?])\s|;\s/)[0].replace(/[^.!?]$/, '$&.'), ideas: [...new Set((p.suggestions?.length ? p.suggestions : open).filter(x => typeof x == 'string' && x.trim() && !SYSCHECK_RE.test(x) && x != p.next))].slice(0, 3), key: 'n|' + p.id } })
+}
+// A finished close is saved in today's day file (eveClosed), so a restart or rebuild never offers it again.
+const closedSaved = () => !!(D.day && D.day.date == D.today && D.day.eveClosed)
+const dayClosed = () => closedSaved() || !!(eve && eve.closed && eve.date == D.today)
+const closeCards = () => closedSaved() ? [] : staleCards().concat(nextCards())
+const WDAY = d => new Date(d + 'T12:00').toLocaleString('en-GB', { weekday: 'short' }).toLowerCase()
+const tickedTT = new Set() // earlier days' tasks ticked this session: kept on the list, struck through, so a mis-tick can be undone
+function todayTasks() { // today's planned to-dos (done ones too, struck through), plus earlier ones never closed. Only hers: never Bosun's picks, scan-written ones or a Bosun project's (2 Nov)
+  return (D.projects || []).flatMap(p => (p.todos || []).map(x => ({ p, x }))).filter(({ p, x }) => x.planned && !x.dropped && p.status != 'bosun' && x.src && x.src != 'bosun-pick' && levelOf(x) != 'waiting' && (x.planned == D.today || (x.planned < D.today && (!x.done || tickedTT.has(taskKey(p.id, x.t))))))
+}
+// Same text can sit on a project twice (a weekly ask done last week, open again now): the open, planned one wins.
+const findTodo = (p, t) => { const xs = (p?.todos || []).map((x, j) => [x, j]).filter(([x]) => x.t == t); return (xs.find(([x]) => x.planned && !x.done) || xs.find(([x]) => !x.done) || xs[0] || [null, -1])[1] }
+function postItems() { // Bosun's small asks: admin-level open to-dos she hasn't put on a day's list
+  return (D.projects || []).filter(p => p.status == 'tracked' || p.id == 'small-tasks')
+    .flatMap(p => (p.todos || []).map(x => ({ p, x }))).filter(({ x }) => !x.done && !x.dropped && !x.planned && levelOf(x) == 'admin') // a dropped ask never comes back (2 Nov)
+}
+// Changes are built from the latest data and matched by text, so a list reordered by /track or the scan can't tick the wrong to-do.
+function editTodo(pid, t, ch) {
+  const p = D.projects.find(x => x.id == pid), j = findTodo(p, t)
+  if (j < 0) return false
+  todoOp(p, j, ch); return true
+}
+function openTask(pid, t) { // its own chat if it has one, else the project's last chat, else a new chat with the handover
+  const p = D.projects.find(x => x.id == pid), j = findTodo(p, t)
+  if (j >= 0) send({ task: { id: pid, j, link: p.todos[j].link || p.session_link || '' } })
+  else if (p?.session_link) send({ open: p.session_link }) // reworded since the card was drawn: the project's chat, never a dead click (2 Nov)
+}
+const taskKey = (pid, t) => pid + '|' + encodeURIComponent(t)
+const fromKey = k => { const i = k.indexOf('|'); return [k.slice(0, i), decodeURIComponent(k.slice(i + 1))] }
+const agreed = x => !!x.src || (x.added || '') < '2026-10-30' // as make_briefing: only to-dos she agreed to; the rest are Bosun's (Anne, 29 Oct)
+const linked = t => esc(t).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<span class="lk" data-url="$2">$1</span>') // the paper's [label ↗](link)
+function info(p, x) { // a task as today's paper put it: short title, the rest in full, why it matters, under which name (Anne, 30 Oct: never cut, never a bare phrase)
+  const pp = D.front && D.front.paper, f = pp && (pp.focus || []).find(b => b.proj == p.id)
+  const k = (f && (f.tasks || []).find(k => k.t == x.t)) || (pp && (pp.also || []).find(a => a.t == x.t)), tl = titled(p, x.t)
+  const why = f ? f.say : k && k.why || (p.summary || p.state || '').split(/(?<=[.!?])\s/)[0]
+  if (x.noTick) return { title: x.t, detail: x.detail, why: (p.summary || '').split(/(?<=[.!?])\s/)[0], name: p.name }
+  const cap = t => t.replace(/^Look at: /, '').replace(/^./, c => c.toUpperCase()) // "Look at:" is a label the inbox adds, not her words
+  return { title: cap(k ? k.title || x.t : tl.title), detail: k ? (k.detail && k.detail != x.t ? oneLine(k.detail) : '') : tl.detail, why, name: f && f.name || k && k.name || (p.id == 'small-tasks' ? 'Small tasks' : p.name) }
+}
+// One header per project: its name, ↗ to its chat, why it matters in one sentence (links kept), then her tasks as numbered steps.
+// rows: [{ p, x, at: the row's data attribute, pre: a small tag }]
+const oneLine = t => { const [a, ...b] = String(t || '').split(/(?<=[.!?])\s/); return [a, ...(b.join(' ').match(/\[[^\]]+\]\([^)\s]+\)/g) || [])].join(' ') }
+const group = (at, name, why, body) => `<div class="tg"><div class="td tgh" ${at}><b style="flex:1">${esc(name)}</b><span class="tochat" data-open title="open its chat">↗</span></div>${why ? `<div class="tgw">${linked(oneLine(why))}</div>` : ''}${body}</div>`
+// Edit, move or delete any task, and add her own, on every screen (Anne, 30 Oct). Each change is saved at once; her day always wins.
+let ed = null, edMsg = '' // ed: { key, pid, t, nt, day }
+const edBtn = (pid, t) => `<span class="edb" data-edit="${esc(taskKey(pid, t))}" title="Edit, move or delete" role="button" aria-label="Edit, move or delete">✎</span>`
+const editor = () => `<div class="edbox"><div class="edl" style="margin:0 0 4px">Your words, in full:</div><textarea id="edT" rows="${Math.max(3, Math.ceil(ed.nt.length / 34) + 1)}" aria-label="The task, in your words">${esc(ed.nt)}</textarea><label class="edl">Day <input id="edD" type="date" value="${esc(ed.day)}" min="${D.today}"></label><div style="display:flex;gap:6px;margin-top:6px"><button class="fbgo" data-edsave>Save</button><button class="pb" style="height:22px;font-size:10.5px" data-eddel>Delete</button><button class="pb" style="height:22px;font-size:10.5px" data-edx>Cancel</button></div></div>`
+function edOpen(key) { const [pid, t] = fromKey(key), p = D.projects.find(x => x.id == pid), x = p && p.todos[findTodo(p, t)]; ed = { key, pid, t, nt: t, day: (x && x.planned) || D.today } }
+function edSave(del) { // -> { pid, t, nt, day, del } or null
+  const e = ed; if (!e) return null; const nt = (e.nt || '').trim(); if (!del && !nt) return null
+  const p0 = D.projects.find(x => x.id == e.pid), x0 = p0 && p0.todos[findTodo(p0, e.t)], mine = !x0 || !x0.src || x0.src == 'bosun-pick' ? { src: 'anne' } : {} // her edit makes it hers (2 Nov)
+  const set = del ? { done: true, dropped: D.today } : Object.assign(nt != e.t ? { t: nt, src: 'anne' } : mine, { planned: e.day || D.today })
+  if (!editTodo(e.pid, e.t, set)) return null
+  const gone = del || (e.day || D.today) != D.today // today's plan follows: renamed in its slot, or out of today
+  if (gone || nt != e.t) { send({ dayEdit: { t: e.t, nt: gone ? null : nt, gone } }); if (D.day && D.day.plan) { D.day.plan = gone ? D.day.plan.filter(x => x.meet || x.t != e.t) : D.day.plan.map(x => x.t == e.t ? { ...x, t: nt } : x); if (!gone && D.day.mission == e.t) D.day.mission = nt } }
+  ed = null; edMsg = del ? 'Deleted.' : 'Saved.'; return { ...e, nt, del }
+}
+const addBox = (to, label) => `<div class="ask" style="margin-top:8px;padding:4px 4px 4px 9px;align-items:center"><b>+</b><input id="addIn" data-day="${to}" placeholder="${label}" maxlength="500" aria-label="${label}" style="all:unset;flex:1;min-width:0"><select id="addP" aria-label="Which project" class="adp">${projects('tracked').map(p => `<option value="${esc(p.id)}"${p.id == 'small-tasks' ? ' selected' : ''}>${esc(p.id == 'small-tasks' ? 'Small tasks' : p.name)}</option>`).join('')}</select></div>${edMsg ? `<div class="fbn">${esc(edMsg)}</div>` : ''}`
+function addOwn() {
+  const i = $('addIn'), t = i && i.value.trim(); if (!t) return
+  const p = D.projects.find(x => x.id == $('addP').value) || D.projects.find(x => x.id == 'small-tasks'); if (!p) return
+  const add = { t, done: false, src: 'anne', planned: i.dataset.day, due: i.dataset.day, added: D.today }
+  p.todos = (p.todos || []).concat([add]); send({ project: p.id, patch: { todo: { add } } }); edMsg = 'Added.'; i.value = ''
+  return true
+}
+function taskRows(rows) {
+  const g = new Map(), ord = o => { const f = (D.front?.paper?.focus || []).find(b => b.proj == o.p.id); const k = f ? f.tasks.findIndex(k => k.t == o.x.t) : -1; return k < 0 ? 99 : k }
+  rows.forEach(o => { o.at = o.at || `data-tt="${esc(taskKey(o.p.id, o.x.t))}"`; o.i = info(o.p, o.x); const k = o.p.id + '|' + o.i.name; g.has(k) ? g.get(k).push(o) : g.set(k, [o]) })
+  return [...g.values()].map(os => { os.sort((a, b) => ord(a) - ord(b))
+    return group(os[0].at, os[0].i.name, os[0].i.why, os.map(({ p, x, at, pre, i }, n) => `<div class="td ${x.done ? 'tdn' : ''}" ${at}>${x.noTick ? '<div style="width:15px;flex:none"></div>' : '<div class="bx" data-tick title="tick it off"></div>'}<span style="flex:1">${os.length > 1 && ord(os[0]) < 99 ? `<span class="tgn">${n + 1}.</span> ` : ''}<span class="tt">${linked(i.title)}</span>${pre || (x.planned < D.today ? ` <span class="tgp">carried from ${WDAY(x.planned)}</span>` : '')}${i.detail ? `<span class="tdd">${linked(i.detail)}</span>` : ''}${ed && ed.key == taskKey(p.id, x.t) && !x.noTick ? editor() : ''}</span>${x.noTick ? '' : edBtn(p.id, x.t)}</div>`).join('')) }).join('')
+}
+const missionTodo = m => { // today's mission as its to-do, or nothing: free text, dropped or moved to Bosun's checks has no row (29 Oct)
+  const xs = m ? (D.projects || []).flatMap(p => (p.todos || []).map(x => ({ p, x }))).filter(({ x }) => x.t == m && !x.dropped && levelOf(x) != 'waiting') : []
+  return xs.find(({ x }) => !x.done) || xs.find(({ x }) => x.planned == D.today) || null
+}
+if (location.search == '?test') { const D0 = D; D = { today: '2026-10-29', projects: [{ id: 'a', todos: [{ t: 'gone', dropped: '2026-10-29' }, { t: 'open' }, { t: 'Wait for Jo' }] }] } // self-check: open widget.html?test, console stays quiet
+  console.assert(!missionTodo('gone') && !missionTodo('') && !missionTodo('free text') && !missionTodo('Wait for Jo') && missionTodo('open').x.t == 'open', 'missionTodo: only an open, agreed to-do gets a focus row')
+  D = { today: '2026-11-02', rows: ['2026-10-28', '2026-10-29', '2026-10-30'].map(date => ({ date })) }; console.assert(streak() == 3, 'streak: the weekend neither counts nor breaks it')
+  D.rows.push({ date: '2026-11-02' }); console.assert(streak() == 4, 'streak: Monday adds one'); D.rows.splice(1, 1); console.assert(streak() == 2, 'streak: a missed weekday breaks it'); D = D0 }
+
+// The postbox: one ask a card. Opens from "postbox ▸" on the drawer bar; Clawd mentions it at 12:30 and 16:30.
+const POSTBOX = (up) => `<svg width="27" height="27" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="1" height="6" fill="#5a4632"/><rect x="0" y="3" width="5" height="3" fill="#2f4a7a"/><rect x="1" y="4" width="3" height="1" fill="#291f1a"/>${up ? '<rect x="5" y="0" width="1" height="4" fill="#5a4632"/><rect x="5" y="0" width="2" height="1" fill="#d63833"/>' : '<rect x="5" y="4" width="3" height="1" fill="#d63833"/>'}</svg>`
+let postList = [], postAt = 0
+function showPostbox(fresh) {
+  if (fresh) { postList = postItems().map(o => taskKey(o.p.id, o.x.t)); postAt = 0 }
+  const live = postItems().map(o => taskKey(o.p.id, o.x.t)) // asks done or reworded elsewhere leave; new and reworded ones join the end
+  postAt = postList.slice(0, postAt).filter(k => live.includes(k)).length
+  postList = postList.filter(k => live.includes(k)).concat(live.filter(k => !postList.includes(k)))
+  const n = postList.length, k = postList[postAt]
+  let h = `<div class="lb" data-screen="postbox">postbox · ${n ? `${postAt + 1} of ${n}` : 'empty'}</div><div class="pbx">${POSTBOX(n > postAt)}<span>${n > postAt ? `clawd's flag is up: ${n - postAt} small ask${n - postAt > 1 ? 's' : ''}` : 'postbox empty. clawd lowers the flag.'}</span></div>`
+  if (k) {
+    const [pid, t] = fromKey(k), p = D.projects.find(x => x.id == pid)
+    h += `<div class="pcard"><span class="pchip">${esc(p ? p.name : pid)}</span><div class="ptx">${linked(t)}</div></div>
+      <div class="pbtns"><button class="pb main" data-post="done">done</button><button class="pb" data-post="later">not now</button><button class="pb" data-post="chat">↗ open the chat</button></div>`
+  }
+  h += `<div class="pfoot"><button class="pback" data-post="back" ${postAt ? '' : 'disabled'} aria-label="back to the last ask">←</button><span class="dm" style="margin:0">not now stays here for later</span></div>`
+  showSide(h)
+}
+
+// The evening close: one card a task over today's mountain, in Clawd's world. Answers are written on "close the day".
+const ECL = { O: '#d97857', K: '#291f1a', P: '#ff9ea8', B: '#f0e6c7', T: '#9e6124', W: '#ffffff', C: '#ffd14d', g: '#549e45', Y: '#f2ad40', R: '#d63833', S: '#0b0b0b', L: '#6b94d1' }
+const FLAGC = ['Y', 'g', 'L', 'P', 'C', 'O']
+let eve = null, eveRAF = 0
+function nextWeekday(d) { const x = new Date(d + 'T12:00'); do x.setDate(x.getDate() + 1); while (x.getDay() == 0 || x.getDay() == 6); return iso(x) }
+function eveFresh() { // the close belongs to one day and one list: a new day, or tasks added or ticked since, starts it again
+  if (!eve) return
+  const keys = todayTasks().map(({ p, x }) => taskKey(p.id, x.t) + (x.done ? '+' : '')).join('\n')
+  if (eve.date != D.today || (!eve.closed && keys != eve.keys)) eve = null
+}
+const eveTitle = f => { const p = D.projects.find(p => p.id == f.pid); return p ? info(p, { t: f.t }) : { title: f.t, detail: '', name: f.name } } // as the paper titled it
+function showClose() {
+  eveFresh()
+  if (!eve) {
+    const tt = todayTasks()
+    eve = { list: tt.map(({ p, x }, k) => ({ key: taskKey(p.id, x.t), pid: p.id, t: x.t, name: p.id == 'small-tasks' ? 'small task' : p.name, c: FLAGC[k % FLAGC.length], at: 0, state: x.done ? 'done' : 'wait', pre: !!x.done, t0: 0 })), hist: [], closed: closedSaved(), stampT: 0, mood: 'calm', moodT: 0, cx: 0, date: D.today, busy: performance.now() + 3000,
+      keys: tt.map(({ p, x }) => taskKey(p.id, x.t) + (x.done ? '+' : '')).join('\n'), stale: closeCards() }
+    const plan = (D.day && D.day.plan) || [] // a flag stands at the time the morning planned it; anything else spreads along the day
+    eve.list.forEach((f, k) => { const m = plan.find(x => !x.meet && x.t == f.t); f.at = m ? Math.min(Math.max(m.s, DAY0 + 10), DAY1 - 10) : DAY0 + 60 + Math.round((k + .5) * 420 / Math.max(eve.list.length, 1)) })
+    eve.cx = eveX(eve.list[0]?.at || 540) - 22
+  }
+  const cur = eve.list.find(f => f.state == 'wait'), sc = !cur && eve.stale.find(c => !c.ans)
+  const left = eve.list.filter(f => f.state == 'wait').length + eve.stale.filter(c => !c.ans).length, total = eve.list.length + eve.stale.length
+  let h = `<div class="lb">close the day · ${total - left} of ${total}</div><canvas id="scene" width="294" height="150" aria-label="today's mountain with a flag for each task"></canvas><div class="eax"><span style="left:2%">08</span><span style="left:30.4%">11</span><span style="left:58.7%">14</span><span style="left:87.1%">17</span><span style="right:0">camp</span></div>`
+  if (cur) { const tt = eveTitle(cur)
+    h += `<div class="pcard"><span class="sw" style="background:${ECL[cur.c]}"></span><span class="ptx">${linked(tt.title)}</span><div style="margin:3px 0 0;font-size:11px;color:var(--a)">${esc(tt.name)}</div>${tt.detail ? `<div style="margin:3px 0 0;font-size:11px;color:#d6d3cb;overflow-wrap:anywhere">${linked(tt.detail)}</div>` : ''}</div>`
+    h += `
+    <div class="pbtns row"><button class="pb main" data-eve="done">Done</button><button class="pb" data-eve="later">Not today</button><button class="pb" data-eve="drop">Drop</button><button class="pb" data-edit="${esc(cur.key)}" aria-label="Edit, move or delete">✎ Edit</button></div>${ed && ed.key == cur.key ? editor() : ''}
+    <div class="carry" data-eve="carry">↷ Move the rest to ${new Date(nextWeekday(D.today) + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long' })} <span class="idea">an agent's idea</span></div>` }
+  else if (sc) { // a "still true?" card: one tap, written with the rest on "close the day"; laid out like the task card above
+    const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t, sub = t => `<div style="margin:3px 0 0;font-size:11px;color:#d6d3cb">${esc(t)}</div>`
+    const q = x => `<div style="font-size:11px;color:var(--a);margin-bottom:4px">Still true?${x ? ' · ' + x : ''}</div>`
+    if (sc.kind == 'next') h += `<div class="pcard"><span class="ptx">${esc(sc.name)}</span>${sc.state ? `<div class="nst" title="${esc(sc.state)}">${esc(sc.state)}</div>` : ''}
+      <div style="font-size:11px;color:var(--a);margin-top:10px">What's next?</div>` + (sc.tell
+        ? `<div class="pbtns" style="margin-top:5px;gap:5px">${sc.ideas.map((t, i) => `<button class="pb nidea" data-nx="pick" data-i="${i}">${esc(t)}</button>`).join('') || '<div class="dm" style="margin:0">no ideas saved for this one yet</div>'}</div></div>
+      <div class="pbtns row"><button class="pb" data-nx="else">something else</button><button class="pb" data-nx="skip">skip</button></div>`
+        : `<div class="ask" style="margin-top:4px"><b>&gt;</b><input id="nextIn" value="${esc(sc.draft || '')}" placeholder="in your own words" maxlength="100" aria-label="what's next for ${esc(sc.name)}"></div></div>
+      <div class="pbtns row"><button class="pb main" data-nx="set" ${(sc.draft || '').trim() ? '' : 'disabled'}>set it</button><button class="pb" data-nx="tell">you tell me</button><button class="pb" data-nx="skip">skip</button></div>
+      <div class="pbtns" style="margin-top:4px"><button class="pb" style="height:28px" data-nx="done">it's done ✓</button></div>`)
+    else if (sc.kind == 'wait') h += `<div class="pcard">${q('')}<span class="ptx">Still waiting on ${esc(sc.who)}?</span>${sub(cap(sc.what) + (sc.what ? ' · ' : '') + sc.name)}
+      <div style="font-size:11px;color:#d6d3cb;margin-top:8px">When it lands, you'll:</div><div class="ask" style="margin-top:3px"><b>&gt;</b><input id="staleThen" value="${esc(sc.thenDraft ?? (sc.then || 'Act on ' + sc.who + (/s$/i.test(sc.who) ? '\u2019' : '\u2019s') + ' reply'))}" maxlength="100" aria-label="your step when it lands"></div></div>
+      <div class="pbtns row"><button class="pb main" data-stale="arrived">it arrived</button><button class="pb" data-stale="checked">waiting</button><button class="pb" data-stale="drop">drop</button></div>`
+    else if (sc.kind == 'todo') h += `<div class="pcard">${q('untouched ' + sc.age + ' days')}<span class="ptx">${linked(sc.t)}</span>${sub(sc.name)}</div>
+      <div class="pbtns row"><button class="pb main" data-stale="done">done</button><button class="pb" data-stale="live">still live</button><button class="pb" data-stale="drop">drop</button></div>`
+    else h += `<div class="pcard">${q('')}<span class="ptx">${sc.items.length} more to check</span>${sub(sc.items.slice(0, 3).map(x => x.kind == 'wait' ? 'Waiting on ' + x.who : x.t).join(' · ') + (sc.items.length > 3 ? ' …' : ''))}</div>
+      <div class="pbtns row"><button class="pb" data-stale="keep">keep them all</button><button class="pb" data-stale="dropall">drop them all</button></div>`
+  }
+  else h += `<div class="pcard"><span class="ptx">${eve.closed ? 'Day closed. Good climb.' : 'Every task has an answer. Close the day to save them.'}</span></div>`
+  const fbk = addBox(nextWeekday(D.today), 'Add a task of your own for ' + new Date(nextWeekday(D.today) + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long' })) + fbBox('evening close', cur ? cur.t : '')
+  h += `<div class="pfoot"><button class="pback" data-eve="back" ${eve.hist.length && !eve.closed ? '' : 'disabled'} aria-label="change the last answer">←</button><button class="pb main" style="padding:0 16px" data-eve="close" ${left ? 'disabled' : ''}>${eve.closed ? 'Day closed ✓' : 'Close the day ▸'}</button></div>`
+  h += fbk
+  showSide(h)
+  cancelAnimationFrame(eveRAF); eveRAF = requestAnimationFrame(sceneDraw)
+}
+const eveX = m => 6 + (m - DAY0) / (DAY1 - DAY0) * 250 // 08:00 to 17:00 across 250 of 294; the camp sits past 17:00
+function sceneDraw(now) {
+  const cv = $('scene'); if (!cv || !eve) return
+  const g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, fr = Math.floor(now / 250)
+  const BASE = 132, PEAK = 92, busy = m => workEvents().some(e => m >= e.s && m < e.e)
+  const gy = x => { const m = DAY0 + (x - 6) / 250 * (DAY1 - DAY0); return x > 258 ? BASE - 12 : busy(Math.round(m / 5) * 5) ? PEAK : BASE }
+  const px = (x, y, w, h, c) => { g.fillStyle = ECL[c] || c; g.fillRect(Math.round(x), Math.round(y), w, h) }
+  const rows = (r, x, y, s, map = {}) => r.forEach((row, j) => [...row].forEach((ch, i) => { const c = map[ch] || ECL[ch]; if (ch != '.' && c) px(x + i * s, y + j * s, s, s, c) }))
+  g.clearRect(0, 0, 294, 150)
+  g.beginPath(); g.moveTo(0, BASE); for (let x = 6; x <= 256; x += 2) g.lineTo(x, gy(x)); g.strokeStyle = '#c4b5ff'; g.lineWidth = 2; g.stroke()
+  g.lineTo(256, 150); g.lineTo(0, 150); g.fillStyle = 'rgba(196,181,255,.12)'; g.fill()
+  for (let x = 262; x < 292; x += 6) px(x, BASE - 12, 4, 2, '#c4b5ff')
+  rows(['....R....', '...RRR...', '..RRBRR..', '.RRBBBRR.', 'RRRBKBRRR'], 266, BASE - 27, 3) // tomorrow's camp
+  ;[[30, 14], [96, 26], [170, 10], [230, 22]].forEach(([x, y], k) => { if (still || (fr + k) % 3) px(x, y, 2, 2, 'C') })
+  rows(['.BBB.', 'BBBB.', 'BBB..', 'BBBB.', '.BBB.'], 270, 8, 3)
+  const flag = (f, x, y, wave, a = 1) => { g.globalAlpha = a; px(x, y - 34, 2, 34, '#c9c4b8')
+    const cloth = f.state == 'wait' ? ['XXXXX.', 'X...XX', 'XXXXX.'] : wave ? ['XXXXX.', 'XXXXXX', 'XXXXX.', 'XX....'] : ['XXXX..', 'XXXXXX', 'XXXXX.', 'XXX...']
+    rows(cloth, x + 2, y - 34, 3, { X: ECL[f.c] }); g.globalAlpha = 1 }
+  const dust = (x, y, hop) => { const d = hop ? 3 : 0; g.fillStyle = '#0b0b0b'; g.strokeStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.arc(x, y - 6 - d, 6, 0, 7); g.fill(); g.stroke(); px(x - 3, y - 9 - d, 2, 2, 'W'); px(x + 1, y - 9 - d, 2, 2, 'W') }
+  const draw1 = f => { const x = eveX(f.at), age = now - f.t0
+    if (f.state == 'wait') flag(f, x, gy(x), 0)
+    if (f.state == 'done') { const up = still || f.pre ? 0 : Math.max(0, 12 - age / 30); flag(f, x, gy(x) + up, fr % 2); dust(x - 8, gy(x) + up, !still && fr % 4 == 0)
+      if (!still && !f.pre && age < 1200) [[-12, -36], [14, -42], [-6, -50], [20, -28]].forEach(([dx, dy], k) => { if ((fr + k) % 2) px(x + dx, gy(x) + dy - age / 40, 3, 3, 'C') }) }
+    if (f.state == 'later') { const p = still ? 1 : Math.max(0, Math.min(1, age / 700)), tx = 262 + (eve.list.indexOf(f) % 4) * 7; flag(f, x + (tx - x) * p, gy(x) + ((BASE - 12) - gy(x)) * p - Math.sin(p * Math.PI) * 40, fr % 2) }
+    if (f.state == 'drop') { const p = still ? 1 : Math.min(1, age / 1100); if (p < 1) { flag(f, x + p * 90, gy(x) - p * 70, fr % 2, 1 - p); for (let i = 0; i < 3; i++) px(x - 16 + p * 70 + i * 10, gy(x) - 30 - p * 50 + i * 5, 8, 2, '#d6d3cb') } } }
+  eve.list.filter(f => f.state == 'wait').forEach(draw1)
+  const cur = eve.list.find(f => f.state == 'wait'), target = (cur ? eveX(cur.at) : eveX(eve.list[eve.list.length - 1]?.at || 540)) - 22
+  eve.cx += still ? target - eve.cx : (target - eve.cx) * .08
+  const happy = eve.mood == 'happy', hop = !still && happy && now - eve.moodT < 900 ? Math.abs(Math.sin((now - eve.moodT) / 140)) * 7 : 0
+  const T = '..OOOOOOOOOOOO..', e = '..OOKOOOOOOKOO..'
+  const r = [T, T, ...(happy ? ['..OOKOOOOOOKOO..', '..OKOKOOOOKOKO..'] : [e, e]), happy ? 'OOOPOOOOOOOOPOOO' : 'OOOOOOOOOOOOOOOO', 'OOOOOOOOOOOOOOOO', T, T, '...O.O....O.O...', '...O.O....O.O...']
+  if (Math.abs(target - eve.cx) > 1 && fr % 2) { r[8] = '..O.O......O.O..'; r[9] = '..O.O......O.O..' }
+  const feet = cur ? gy(eveX(cur.at)) : BASE
+  rows(r, eve.cx - 20, feet - 25 - hop, 2.5)
+  if (eve.mood == 'wave' && now - eve.moodT < 1200) rows(['O..............O', 'OO............OO'], eve.cx - 20, feet - 30, 2.5)
+  eve.list.filter(f => f.state != 'wait').forEach(draw1)
+  if (eve.stampT) { const a = now - eve.stampT, s = still ? 1 : Math.max(1, 1.8 - a / 200)
+    g.save(); g.translate(140, 48); g.rotate(-.12); g.scale(s, s); g.strokeStyle = ECL.R; g.lineWidth = 3; g.strokeRect(-72, -18, 144, 36)
+    g.fillStyle = ECL.R; g.font = '700 19px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.fillText('Day closed', 0, 7); g.restore() }
+  // Animates only while something moves (Clawd walking, a flag flying, the stamp) and waves for 20 s after; then rests, so it never runs all night.
+  if (!still && $('side').classList.contains('on') && (now < eve.busy + 20000 || Math.abs(target - eve.cx) > .5)) eveRAF = requestAnimationFrame(sceneDraw)
+}
+function eveAnswer(a) {
+  const now = performance.now()
+  if (a == 'carry') { eve.list.filter(f => f.state == 'wait').forEach((f, i) => { eve.hist.push(f.key); f.state = 'later'; f.carry = true; f.t0 = now + i * 150 }); eve.mood = 'calm' } // carried: the next working day, as the line says
+  else { const f = eve.list.find(x => x.state == 'wait'); if (!f) return; eve.hist.push(f.key); f.state = a; f.t0 = now; eve.mood = a == 'done' ? 'happy' : a == 'drop' ? 'wave' : 'calm'; eve.moodT = now }
+  eve.busy = now + 3000; showClose(); closeLine()
+}
+function nextAnswer(a, i) { // set (typed), tell (show ideas), pick (one idea), else (back to typing), skip
+  const c = eve.stale.find(c => !c.ans); if (!c || c.kind != 'next') return
+  if (a == 'tell' || a == 'else') { c.draft = $('nextIn')?.value ?? c.draft; c.tell = a == 'tell'; showClose(); if (a == 'else') $('nextIn')?.focus(); else $('side').scrollTop = 1e4; return } // the ideas push past the panel: show the card, not the scene
+  const t = a == 'pick' ? c.ideas[+i] : a == 'set' ? ($('nextIn')?.value ?? c.draft ?? '').trim() : ''
+  if (a != 'skip' && a != 'done' && !t) return $('nextIn')?.focus()
+  c.ans = a == 'skip' || a == 'done' ? a : 'set'; c.pick = t; eve.hist.push('s|' + c.key); eve.busy = performance.now() + 3000; showClose(); closeLine()
+}
+function eveClose() { // one change per item, each matched by text on a fresh read of the file (the open copy first)
+  const E = eve; E.closed = true // first: each write redraws, and a changed list must not reset the close half-way through
+  D.day = { ...(D.day || {}), date: D.today, eveClosed: true }; send({ eveClosed: D.today }) // kept on disk: a restart doesn't reopen it
+  const tomorrow = nextWeekday(D.today)
+  E.list.filter(f => !f.pre).forEach(f => {
+    const p = D.projects.find(x => x.id == f.pid), j = findTodo(p, f.t); if (j < 0 || p.todos[j].done) return
+    const to = f.day || (!f.carry && ((D.day && D.day.moves) || []).find(m => m.t == f.t)?.to) || tomorrow // a day she picked in the editor wins // "not today": the day the paper suggested, else the next working day; "move the rest": the next working day
+    todoOp(p, j, f.state == 'done' ? { done: true } : f.state == 'later' ? { planned: to } : { done: true, dropped: D.today })
+  })
+  const staleWrite = (x, ans) => { // one item each, on a fresh read in Swift
+    const p = D.projects.find(q => q.id == x.pid); if (!p) return
+    if (x.kind == 'wait') { // local copy first, then Swift: {wait} on the fresh list
+      const ws = p.waiting_on || [], w = ws.find(w => w.who == x.who && w.what == x.what)
+      if (w) { if (ans == 'checked') w.checked = D.today; else if (ans == 'drop') w.dropped = D.today; else ws.splice(ws.indexOf(w), 1) }
+      send({ project: p.id, patch: { wait: { who: x.who, what: x.what, act: ans, then: (x.thenDraft ?? '').trim() || x.then || '', plan: tomorrow, today: D.today } } })
+    } else { const j = findTodo(p, x.t); if (j < 0 || p.todos[j].done) return
+      todoOp(p, j, ans == 'done' ? { done: true } : ans == 'live' ? { checked: D.today } : { done: true, dropped: D.today }) }
+  }
+  E.stale.filter(c => c.kind == 'next' && c.ans == 'done').forEach(c => { // finished: closed today; the close-out questions wait for the Friday review
+    const p = D.projects.find(q => q.id == c.pid); if (p) { p.status = 'done'; p.closed = D.today; send({ project: p.id, patch: { status: 'done' } }) }
+  })
+  E.stale.filter(c => c.kind == 'next' && c.ans == 'set').forEach(c => { // her step becomes the project's next and an agreed to-do, in one write
+    const p = D.projects.find(q => q.id == c.pid), t = c.pick.trim(); if (!p || !t) return
+    p.next = t; if (!(p.todos || []).some(x => !x.done && x.t == t)) p.todos = [...(p.todos || []), { t, done: false, src: 'anne', added: D.today }]
+    send({ project: p.id, patch: { next: t, todo: { add: { t, done: false, src: 'anne' } } } })
+  })
+  E.stale.filter(c => c.kind != 'next').forEach(c => c.kind == 'rest' ? c.items.forEach(x => staleWrite(x, c.ans == 'keep' ? (x.kind == 'wait' ? 'checked' : 'live') : 'drop')) : staleWrite(c, c.ans))
+  const now = performance.now(); eve = E; E.stampT = now; E.mood = 'happy'; E.moodT = now; E.busy = now + 3000
+  showClose(); closeLine()
+}
+function closeLine() { // the debrief card's line, updated in place so a half-filled form survives
+  const el = $('closeLine'); if (!el) return
+  eveFresh()
+  const am = (D.rows || []).find(r => r.date == D.today && r.slot == 'am'), mf = eve && am && eve.list.find(f => f.t == ((D.day && D.day.mission) || am.mission) && f.state != 'wait')
+  if (mf && !pick.mission_done) { // answered in the close: don't ask twice (qc, 30 Oct)
+    pick.mission_done = mf.state == 'done' ? 'done' : 'no'
+    document.querySelectorAll('#in .chip').forEach(x => x.classList.toggle('on', x.dataset.v == pick.mission_done))
+  }
+  const tt = todayTasks(), open = tt.filter(o => !o.x.done).length, st = eve ? eve.stale : closeCards()
+  const total = tt.length + st.length, answered = eve ? eve.list.filter(f => f.state != 'wait').length + st.filter(c => c.ans).length : tt.length - open
+  el.innerHTML = (open || st.length) && !dayClosed() ? `Close the day · ${answered} of ${total} ▸` : '✓ Day closed'
+}
+
+// Clawd's workshop, rounds 4 and 5 (built 13 Nov): Clawd under the check-in acts out each answer; the lantern after 19:00 till the
+// evening check-in; a rainbow when the evening mood beats the morning's. Clawd's sprite and colours as in pet.swift (ECL below).
+const CT = '..OOOOOOOOOOOO..', ARMS = ['O..............O', 'OO............OO', '.O............O.']
+function clawdRows(m = 'open', look = 0, legs = 0, blush = false) {
+  const r = look < 0 ? '..OKOOOOOOKOOO..' : look > 0 ? '..OOOKOOOOOOKO..' : '..OOKOOOOOOKOO..'
+  const eye = m == 'closed' ? [CT, '..OKKOOOOOOKKO..'] : m == 'happy' ? ['..OOKOOOOOOKOO..', '..OKOKOOOOKOKO..'] : m == 'wide' ? ['..OKKOOOOOOKKO..', '..OKKOOOOOOKKO..'] : [r, r]
+  const l = legs == 1 ? ['...O.O....O.O...', '..O...O..O...O..'] : legs == 2 ? ['..OOOOOOOOOOOO..', '................'] : ['...O.O....O.O...', '...O.O....O.O...']
+  return [CT, CT, ...eye, blush ? 'OOOPOOOOOOOOPOOO' : 'OOOOOOOOOOOOOOOO', 'OOOOOOOOOOOOOOOO', CT, CT, ...l]
+}
+const withArms = r => r.map((row, j) => j < 3 ? [...row].map((c, i) => ARMS[j][i] != '.' ? 'O' : c).join('') : row)
+function pix(g, r, x, y, s) { r.forEach((row, j) => [...row].forEach((ch, i) => { const c = ECL[ch]; if (ch != '.' && c) { g.fillStyle = c; g.fillRect(Math.round(x + i * s), Math.round(y + j * s), Math.ceil(s), Math.ceil(s)) } })) }
+function say(g, text, x, y, W) { // a little speech bubble, its tail at (x, y)
+  g.font = '600 10px "JetBrains Mono", monospace'
+  const w = Math.ceil(g.measureText(text).width) + 12, bx = Math.max(2, Math.min(W - w - 2, Math.round(x - w / 2)))
+  g.fillStyle = '#fff'; g.strokeStyle = ECL.K; g.lineWidth = 1.5; g.beginPath(); g.roundRect(bx, y - 24, w, 18, 3); g.fill(); g.stroke()
+  g.beginPath(); g.moveTo(x - 4, y - 6); g.lineTo(x, y); g.lineTo(x + 4, y - 6); g.fill(); g.stroke(); g.fillRect(x - 3, y - 8, 6, 3)
+  g.fillStyle = ECL.K; g.fillText(text, bx + 6, y - 11)
+}
+const stillMode = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+function tilted(g, rows, x, y, s, ang) { // a turned sprite, drawn as one image so its pixels don't show seams; (x, y) = the middle of its feet
+  const c = document.createElement('canvas'); c.width = 32 * s; c.height = 20 * s; const o = c.getContext('2d'); o.scale(2, 2); pix(o, rows, 0, 0, s)
+  g.save(); g.translate(x, y); g.rotate(ang); g.imageSmoothingEnabled = false; g.drawImage(c, -8 * s, -10 * s, 16 * s, 10 * s); g.restore()
+}
+
+// Clawd under your check-in (round 4, version A: copies you): each tap gets acted out, then a line once all four are in.
+const ECHO = {
+  energy: [[2, 'low battery. me too'], [3, 'steady on'], [5, 'fully charged!']], // 1-2 low, 3 middling, 4-5 high, as the poses
+  mood: [[2, 'a grey one. noted'], [3, 'mood: so-so'], [5, 'but a good mood!']],
+  motivation: [[2, 'slow start. fine'], [3, 'motivation: medium'], [5, 'motivation: full!']],
+  focus: [[2, 'focus: scattered'], [3, 'focus... medium-ish'], [5, 'laser focus']] }
+let echo = null
+function echoTap(cv, k, v, picks) { // picks: all four answers so far
+  echo = { cv, k, v, t0: performance.now(), picks: { ...picks } }
+  cancelAnimationFrame(echo.raf); echoFrame()
+}
+function echoFrame() {
+  const e = echo; if (!e || !e.cv.isConnected) return
+  const g = e.cv.getContext('2d'), W = e.cv.width / 2, H = e.cv.height / 2, t = Math.floor((performance.now() - e.t0) / 125), s = 2.5
+  g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H)
+  const all = ['energy', 'mood', 'motivation', 'focus'].every(q => e.picks[q]), lo = e.v <= 2, hi = e.v >= 4
+  let rows = clawdRows(t % 16 == 0 ? 'closed' : 'open'), dy = 0, rot = 0, sparkle = false
+  if (t < 24 && e.k) {
+    if (e.k == 'energy') { rows = lo ? clawdRows('closed', 0, 2) : hi ? clawdRows('happy', 0, t % 4 < 2 ? 1 : 0, true) : clawdRows('open'); rot = lo ? -.08 : 0; dy = hi && t % 4 < 2 ? 3 : 0 }
+    if (e.k == 'mood') { rows = lo ? clawdRows('closed') : hi ? clawdRows('happy', 0, 0, true) : clawdRows('open'); dy = hi && t >= 2 && t < 6 ? 4 : 0 }
+    if (e.k == 'motivation') { rows = hi ? withArms(clawdRows('happy', 0, 1, true)) : lo ? clawdRows('open', 0, 2) : clawdRows('open'); dy = hi && t % 4 < 2 ? 5 : 0; sparkle = hi }
+    if (e.k == 'focus') rows = hi ? clawdRows('wide') : clawdRows('open', Math.floor(t / (lo ? 1 : 3)) % 2 ? 1 : -1)
+  } else if (all) { const avg = (e.picks.energy + e.picks.mood + e.picks.motivation + e.picks.focus) / 4; rows = clawdRows(avg >= 3 ? 'happy' : 'open', 0, 0, avg >= 3) }
+  const cx = 26, foot = H - 1
+  tilted(g, rows, cx, foot - dy, s, rot)
+  if (sparkle) [[-22, -18], [20, -14], [-14, -26], [16, -24]].forEach(([dx, dy2], j) => { if ((t + j) % 2) { g.fillStyle = ECL.C; g.fillRect(cx + dx, foot + dy2, 2, 2) } })
+  const line = t < 24 && e.k ? ECHO[e.k].find(([max]) => e.v <= max)[1] : all ? ((e.picks.energy + e.picks.mood + e.picks.motivation + e.picks.focus) / 4 < 3 ? 'got it. gentle start' : "got it. let's go") : ''
+  if (line) { // beside Clawd, not over it: the form has no room above
+    g.font = '600 10px "JetBrains Mono", monospace'; const w = Math.ceil(g.measureText(line).width) + 12, bx = cx + 26, by = foot - 24
+    g.fillStyle = '#fff'; g.strokeStyle = ECL.K; g.lineWidth = 1.5; g.beginPath(); g.roundRect(bx, by, w, 17, 3); g.fill(); g.stroke()
+    g.beginPath(); g.moveTo(bx, by + 6); g.lineTo(bx - 5, by + 9); g.lineTo(bx, by + 12); g.fill(); g.stroke(); g.fillRect(bx - 1, by + 7, 3, 4)
+    g.fillStyle = ECL.K; g.fillText(line, bx + 6, by + 12)
+  }
+  if (!stillMode() && t < 24) e.raf = requestAnimationFrame(echoFrame) // plays 3 s a tap, then rests
+}
+
+// The lantern (round 4): from 19:00 till the evening check-in Clawd sits up in the card's corner with a lantern; dust bunnies come to the
+// light one by one and doze. The check-in blows it out: "night, anne".
+let lantern = null
+function lanternCheck(pmDone) {
+  const now = new Date(), h = now.getHours(), want = h >= 19 && !pmDone && now.getDay() % 6 != 0 // weekday evenings: weekends have no check-in to wait for
+  if (want && !lantern) { lantern = { t0: performance.now(), out: 0 }; $('lantern').style.display = 'block'; lantern.iv = setInterval(lanternFrame, 250); lanternFrame() }
+  if (!want && lantern && !lantern.out) lanternOff()
+}
+function lanternOut() { if (lantern && !lantern.out) { lantern.out = performance.now(); clearInterval(lantern.iv); lantern.iv = setInterval(lanternFrame, 125) } } // the evening check-in: blown out
+function lanternOff() { if (lantern) clearInterval(lantern.iv); lantern = null; $('lantern').style.display = 'none' }
+function lanternFrame() {
+  const L = lantern, cv = $('lantern'); if (!L || !cv) return
+  const g = cv.getContext('2d'), W = 150, H = 84, now = performance.now(), sec = (now - L.t0) / 1000, t = Math.floor(now / 250), o = L.out ? (now - L.out) / 1000 : -1
+  g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H)
+  if (o > 5) return lanternOff()
+  const cx = 74, ledge = H - 6, lx = 114, ly = ledge - 34, lit = o < 0 || o < 1.2, a = o < 0 ? .9 + Math.sin(t * 1.7) * .1 : Math.max(0, 1 - o / 1.2)
+  if (lit && a > 0) { const gr = g.createRadialGradient(lx, ly, 2, lx, ly, 44); gr.addColorStop(0, `rgba(255,209,77,${.5 * a})`); gr.addColorStop(1, 'rgba(255,209,77,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H) }
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(4, ledge, W - 8, 1) // the ledge it sits on
+  const dozing = o < 0 && sec > 24, fade = o > 3.5 ? Math.max(0, 1 - (o - 3.5) / 1.5) : 1
+  g.globalAlpha = fade
+  ;[[4, 40, 1], [10, 140, -1], [16, 20, 1]].forEach(([at, from, d], k) => { // dust bunnies drift to the light and sit on the ledge
+    if (sec < at || o > 2.5) return
+    const spot = [94, 134, 40][k], p = Math.min(1, (sec - at) / 3), x = from + (spot - from) * p, y = p < 1 ? 10 + (ledge - 5 - 10) * p + Math.sin(t) * 2 : ledge - 5 - (!dozing && (t + k) % 8 == 0 ? 2 : 0)
+    g.fillStyle = '#0b0b0b'; g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.stroke()
+    g.fillStyle = '#fff'; if (dozing) { g.fillRect(x - 3, y - 1, 2, 1); g.fillRect(x + 1, y - 1, 2, 1) } else { g.fillRect(x - 3, y - 2, 2, 2); g.fillRect(x + 1, y - 2, 2, 2) }
+  })
+  const rows = o >= 0 ? (o < 1 ? clawdRows('wide', 1) : clawdRows('happy', 0, 0, true)) : dozing ? clawdRows('closed', 0, 0) : clawdRows(t % 20 == 0 ? 'closed' : 'open', 1)
+  tilted(g, rows, cx, ledge, 2, dozing ? Math.sin(t / 4) * .05 : 0)
+  g.fillStyle = ECL.T; g.fillRect(cx + 14, ly - 8, 2, 30); g.fillRect(cx + 14, ly - 8, lx - cx - 14, 2) // the lantern on its pole
+  g.fillStyle = ECL.K; g.fillRect(lx - 4, ly - 6, 8, 12); g.fillStyle = lit && a > 0 ? ECL.C : '#5a5040'; g.fillRect(lx - 2, ly - 4, 4, 8)
+  if (dozing) { g.fillStyle = '#fff'; g.font = '600 9px "JetBrains Mono", monospace'; g.fillText('z', cx - 18 + (t % 6), ledge - 26 - (t % 6) * 2) }
+  if (o >= 0 && o < .6) { g.fillStyle = 'rgba(230,236,246,.7)'; for (let k = 0; k < 3; k++) g.fillRect(cx + 18 + o * 30 + k * 3, ly - 1 - k * 2, 2, 2) } // the puff
+  g.globalAlpha = 1
+  if (sec > 1 && sec < 6 && o < 0) say(g, "i'll keep the light on", cx, ledge - 44, W) // above the lantern
+  if (o >= .8 && o < 3.5) say(g, 'night' + (D.settings?.name ? ', ' + D.settings.name.toLowerCase() : ''), cx, ledge - 22, W)
+}
+
+// Mood rainbow (round 5): the evening mood is higher than the morning's. A rainbow grows over the card; Clawd climbs it and slides down.
+function moodRainbow(delay = 0) {
+  if (stillMode()) return
+  const cv = document.createElement('canvas'); cv.width = 680; cv.height = 400
+  cv.style.cssText = 'position:absolute;left:0;top:70px;width:340px;height:200px;z-index:6;pointer-events:none;image-rendering:pixelated'
+  $('w').append(cv)
+  const g = cv.getContext('2d'), RCX = 170, BASE = 196, R = 100, t0 = performance.now() + delay
+  const at = a => [RCX + R * Math.cos(a), BASE + R * Math.sin(a)], A0 = Math.PI + .5, A1 = 2 * Math.PI - .5
+  const step = () => {
+    const t = Math.floor((performance.now() - t0) / 125); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 340, 200)
+    if (t >= 112) return cv.remove()
+    if (t >= 0) {
+      const grow = Math.min(1, Math.max(0, (t - 2) / 16)), fade = t >= 96 ? Math.max(0, (110 - t) / 14) : 1
+      g.globalAlpha = fade
+      ;['#d63833', '#f2ad40', '#ffd14d', '#549e45', '#6b94d1', '#334573'].forEach((c, k) => { g.fillStyle = c; for (const r of [R - 2 - k * 8, R - 6 - k * 8]) for (let a = Math.PI; a <= Math.PI + grow * Math.PI; a += 2 / r) g.fillRect(Math.floor((RCX + r * Math.cos(a)) / 4) * 4, Math.floor((BASE + r * Math.sin(a)) / 4) * 4, 4, 4) })
+      const put = (rows, x, y, ang = 0) => tilted(g, rows, x, y, 3, ang)
+      if (t < 20) { put(clawdRows(t % 8 < 1 ? 'closed' : 'wide', 1), 48, BASE); if (t >= 4) say(g, 'your mood went up!', 48, BASE - 34, 340) }
+      else if (t < 46) { const a = A0 + (1.5 * Math.PI - A0) * (t - 20) / 26, [x, y] = at(a); put(clawdRows('closed', 1, t % 2), x, y, a - 1.5 * Math.PI) }
+      else if (t < 54) { const [x, y] = at(1.5 * Math.PI); put(withArms(clawdRows('happy', 0, 0, true)), x, y); [[-26, -40], [24, -36], [-14, -46]].forEach(([dx, dy], j) => { if ((t + j) % 2) { g.fillStyle = ECL.C; g.fillRect(x + dx, y + dy, 4, 4) } }) }
+      else if (t < 68) { const k = ((t - 54) / 14) ** 2, a = 1.5 * Math.PI + (A1 - 1.5 * Math.PI) * k, [x, y] = at(a); put(clawdRows('happy', 1, 2, true), x, y, a - 1.5 * Math.PI) }
+      else { const [ex, ey] = at(A1), k = Math.min(1, (t - 68) / 6), x = ex + (300 - ex) * k, y = ey + (BASE - ey) * k - Math.sin(k * Math.PI) * 20; put(clawdRows('happy', -1, 0, true), x, y); if (t >= 76 && t < 104) say(g, 'best slide all week', x, BASE - 34, 340) }
+      g.globalAlpha = 1
+    }
+    requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
+// Gone fishing (round 6, built 20 Nov): the last to-do on today's list ticked. Clawd sits on the top edge of the big clock, casts into the
+// open sky right of it (no text there), waits, and after a big tug lands a dust bunny hugging a sweet, which it shares. Nothing crosses
+// the card's text: the clock is 21 to 159 across from 47 down, "On mission" ends at 95, the date starts at 240. Once a day; a frame is a function of t (8 a second).
+function fishCheck() {
+  const tt = todayTasks()
+  if (!tt.length || tt.some(o => !o.x.done)) return
+  try { if (fbStore && fbStore.getItem('fishDay') == D.today) return; if (fbStore) fbStore.setItem('fishDay', D.today) } catch (e) {}
+  goneFishing()
+}
+const DUST = ['SSS', 'WSW', 'SSS'], KONP = ['.C.', 'CWC', '.C.'], HEART = ['.P.P.', 'PPPPP', '.PPP.', '..P..'], FISH_LEN = 128
+function fishSay(g, text, x, y) { // a bubble whose tail points left, at (x, y): it sits in the sky right of Clawd, clear of the clock and the date
+  g.font = '600 10px "JetBrains Mono", monospace'
+  const w = Math.ceil(g.measureText(text).width) + 12, bx = Math.min(334 - w, x + 8)
+  g.fillStyle = '#fff'; g.strokeStyle = ECL.K; g.lineWidth = 1.5; g.beginPath(); g.roundRect(bx, y - 9, w, 18, 3); g.fill(); g.stroke()
+  g.beginPath(); g.moveTo(bx + 1, y - 4); g.lineTo(x, y); g.lineTo(bx + 1, y + 4); g.fill(); g.stroke(); g.fillRect(bx - 1, y - 3, 3, 6)
+  g.fillStyle = ECL.K; g.fillText(text, bx + 6, y + 4)
+}
+function fishFrame(g, t) { // on the card, 340 x 200, from its top
+  const lerp = (a, b, k) => a + (b - a) * Math.min(1, Math.max(0, k)), cx = 128, seat = 47 // Clawd's middle; the clock's top edge
+  g.globalAlpha = t < 4 ? t / 4 : t >= 120 ? Math.max(0, (FISH_LEN - t) / 8) : 1
+  const tug = t >= 44 && t < 66, tip = tug ? [204, 14 + Math.sin(t) * 2] : [196, 6], cast = (t - 6) / 6
+  ctxLine(g, ECL.T, 3, cx + 20, seat - 14, tip[0], tip[1]) // the rod
+  if (t < 66) { // the line and bobber: cast out, bob, tug; a little ripple under it
+    const bob = [lerp(tip[0], 214, cast), lerp(tip[1], 96, cast) + (t >= 12 && !tug ? Math.round(Math.sin(t / 2) * 2) : tug ? 6 : 0)]
+    ctxLine(g, 'rgba(255,255,255,.85)', 1, tip[0], tip[1], bob[0], bob[1])
+    g.fillStyle = ECL.R; g.fillRect(bob[0] - 4, bob[1] - 4, 8, 4); g.fillStyle = '#fff'; g.fillRect(bob[0] - 4, bob[1], 8, 4)
+    if (t >= 12) { g.fillStyle = 'rgba(204,224,247,.8)'; g.fillRect(bob[0] - 14 - (t % 4 < 2 ? 2 : 0), bob[1] + 6, 8, 2); g.fillRect(bob[0] + 6 + (t % 4 < 2 ? 2 : 0), bob[1] + 6, 8, 2) }
+  }
+  let sx = null, sy = null // the catch, flung up onto the clock beside Clawd
+  if (t >= 66 && t < 76) { const k = (t - 66) / 10; sx = lerp(210, 156, k); sy = lerp(96, seat - 9, k) - Math.sin(k * Math.PI) * 30 }
+  else if (t >= 76) { sx = 156; sy = seat - 9 }
+  if (sx !== null) { pix(g, DUST, sx, sy, 3); if (t < 88) pix(g, KONP, sx + 1, sy - 10, 3) }
+  if (t >= 88 && t < 94) pix(g, KONP, lerp(sx + 1, cx + 22, (t - 88) / 6), lerp(sy - 10, seat - 22, (t - 88) / 6), 3)
+  if (t >= 94) pix(g, KONP, cx + 22, seat - 22, 3) // held at its arm
+  const rows = clawdRows(tug ? 'wide' : t >= 76 ? 'happy' : t >= 12 && t % 14 < 2 ? 'closed' : 'open', 1, 2, t >= 94)
+  tilted(g, rows, tug ? cx - (t % 4 < 2 ? 4 : 2) : cx, seat + 3, 3, 0) // sitting (its last row is empty) on the clock's edge; leans back on the tug
+  if (t >= 98 && t < 120 && t % 4 < 2) pix(g, HEART, 170, 22, 3)
+  const line = t >= 2 && t < 16 ? 'list done. gone fishing' : t >= 28 && t < 38 ? '...' : t >= 46 && t < 62 ? 'big one!' : t >= 76 && t < 88 ? 'a dust bunny?!' : t >= 100 && t < 124 ? 'and it brought snacks' : ''
+  if (line) fishSay(g, line, cx + 26, 62) // in the sky right of the clock, under the date
+  g.globalAlpha = 1
+}
+function ctxLine(g, c, w, x1, y1, x2, y2) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke() }
+function goneFishing() {
+  if (stillMode()) return
+  const cv = document.createElement('canvas'); cv.width = 680; cv.height = 400
+  cv.style.cssText = 'position:absolute;left:0;top:0;width:340px;height:200px;z-index:6;pointer-events:none;image-rendering:pixelated'
+  $('w').append(cv)
+  const g = cv.getContext('2d'), t0 = performance.now()
+  const step = () => {
+    const t = Math.floor((performance.now() - t0) / 125); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 340, 200)
+    if (t >= FISH_LEN) return cv.remove()
+    fishFrame(g, t); requestAnimationFrame(step)
+  }
+  requestAnimationFrame(step)
+}
+
+function submit(slot) {
+  if (!pick.energy || !pick.mood || !pick.motivation || !pick.focus) { $('err').textContent = 'tap all four first'; return }
+  if ($('in').querySelector('.chips') && !pick.mission_done) { $('err').textContent = 'did the mission happen?'; return }
+  eveFresh()
+  const val = id => ($(id)?.value || '').trim()
+  // How the day is set up, for the weekly insight: meetings (someone else on them), focus blocks you booked
+  // (solo events titled focus or deep work, 08:00 to 18:00) and the longest stretch with no meetings.
+  const clip = e => Math.max(0, Math.min(e.e, DAY1) - Math.max(e.s, DAY0))
+  const free = bestWindow(DAY0)
+  const row = { slot, ...pick, ...(D.calendar ? { meetings: workEvents().length, // only when the calendar loaded: no data beats wrong data
+    focus_hours: half((D.focus || []).reduce((t, e) => t + clip(e), 0) / 60), longest_free: free ? half((free.e - free.s) / 60) : 0 } : {}) }
+  let pet
+  if (slot == 'am') {
+    row.mission = val('mission')
+    const now = new Date(), win = bestWindow(now.getHours() * 60 + now.getMinutes())
+    if (win) { row.window_start = win.s; row.window_end = win.e }
+    pet = pick.energy <= 2 ? 'nap:low fuel day. we pace it'
+      : 'cheer:mission locked' + (row.mission ? ': ' + row.mission.slice(0, 40) : '') + '. let\'s go!'
+  } else {
+    row.drained = val('drained'); row.best = val('best')
+    pet = pick.mission_done == 'done' ? 'lap:mission complete!'
+      : pick.energy <= 2 ? 'nap:big day. rest up'
+      : pick.mission_done == 'partly' ? 'cheer:good push today' : 'cheer:day logged. tomorrow\'s another climb'
+  }
+  send({ ...row, pet })
+  if (slot == 'pm' && pick.mission_done == 'done') stamp()
+  if (slot == 'pm') { const lit = !!lantern, am = D.rows.find(r => r.date == D.today && r.slot == 'am'); lanternOut(); if (am && pick.mood > am.mood) moodRainbow(lit ? 3000 : 0) }
+  if (slot == 'am') showSetup(row)
+}
+</script>
+</body></html>
