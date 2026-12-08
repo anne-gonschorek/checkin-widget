@@ -24,6 +24,8 @@ I built it for my own day with Claude Code, one feature at a time, over about tw
 
 You need macOS 13 or later on Apple silicon, the Xcode command line tools (`xcode-select --install`) and Python 3.
 
+**The quick way:** open Claude Code in this folder and say "Follow SETUP.md". Claude asks your name, how you split your work and what you're working on, then writes your settings and project list and builds the app, so the card opens with your own projects on it. The steps below are the same set-up by hand.
+
 1. Make the data folder and the Python environment the card runs its scripts in:
 
    ```bash
@@ -66,7 +68,8 @@ Good to know: on weekdays the briefing opens by itself between 06:00 and 11:00. 
     "kind": "uphill",
     "state": "Two pages drafted",
     "next": "Write the about page",
-    "todos": [{ "t": "Write the about page", "done": false }]
+    "todos": [{ "t": "Write the about page", "done": false }],
+    "last_touched": "2026-12-08"
   }
 ]
 ```
@@ -74,6 +77,7 @@ Good to know: on weekdays the briefing opens by itself between 06:00 and 11:00. 
 - `area`: one of the areas in your `settings.json`.
 - `status`: `tracked` (on the hill), `paused`, `stopped`, `proposed` (suggested by an agent), `done` or `skipped`.
 - `kind`: `uphill` (still working it out) or `downhill` (doing it).
+- `last_touched`: the date you last moved it. Without it, a project shows as untouched.
 - Keep names under 60 characters.
 - Optional: `waiting_on`, a list of who you're waiting for and on what (`[{"who": "Printer", "what": "proofs", "since": "2026-12-01"}]`), `handover` and `agent_job` (a note and a brief for the next agent), `folder` (the project's folder), `session_link` (a Claude chat link the card can open), `budget_until` (a date to finish by).
 
@@ -107,6 +111,7 @@ Everything the card shows comes from JSON files in `~/.checkin/`, so any agent o
 | `front_page.py`, `routine_manifest.py` | Turn agent runs into items for the briefing. |
 | `cal.py`, `meetings.py` | Read today's events from the calendar address. |
 | `Clawd.js` | A phone version for the Scriptable app on iPhone. |
+| `SETUP.md` | The set-up interview Claude runs with you. |
 | `quotes.json`, `photos/` | Quotes and free-to-use photos (credits in `photos/CREDITS.md`). |
 
 There's no server: everything stays on your Mac in `~/.checkin/`. To try things on a copy, start it from Terminal with `CHECKIN_DIR=~/checkin-test ~/Applications/Checkin.app/Contents/MacOS/Checkin`. The calendar address and the Python environment always stay in `~/.checkin`.
